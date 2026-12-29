@@ -1,29 +1,29 @@
 import jwt_decode from "jwt-decode";
 import { loginUserAction, registerUserAction, loginFailed, registerFailed, logoutUserAction } from "./auth.types";
 import { instance } from "../../../../config/client";
+import { request } from "../../request";
 
-export const loginUser = loginData => dispatch => {
-  instance
-    .post("auth/login", loginData)
-    .then(res => {
-      const { token } = res.data;
-      localStorage.setItem("jwtToken", token);
-      const decoded = jwt_decode(token);
-      decoded.token = token;
+const saveToken = token => localStorage.setItem("jwtToken", token);
 
-      dispatch(loginUserAction(decoded));
-    })
-    .catch(err => {
-      dispatch(loginFailed(err.response.data));
-    });
-};
+export const loginUser = loginData =>
+  request(
+    () => instance.post("auth/login", loginData),
+    ({ token }) => {
+      saveToken(token);
+      return loginUserAction(jwt_decode(token));
+    },
+    loginFailed
+  );
 
-export const registerUser = registrationData => dispatch => {
-  instance
-    .post("auth", registrationData)
-    .then(res => dispatch(registerUserAction(res.data)))
-    .catch(err => dispatch(registerFailed(err.response.data)));
-};
+export const registerUser = registrationData =>
+  request(
+    () => instance.post("auth", registrationData),
+    data => {
+      saveToken(data.token);
+      return registerUserAction(data);
+    },
+    registerFailed
+  );
 
 export const logoutUser = () => dispatch => {
   localStorage.removeItem("jwtToken");

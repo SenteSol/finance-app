@@ -27,6 +27,7 @@ const clientReducer = (state = initialState, action) => {
         delete: false
       };
     case clientActionTypes.ADD_A_CLIENT:
+    case clientActionTypes.EDIT_A_CLIENT:
       return {
         ...state,
         clients: [],

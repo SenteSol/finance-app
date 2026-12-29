@@ -30,12 +30,12 @@ const TableList = ({ tableBodies, tableHeaders }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {tableBodies.map(body => (
+            {tableBodies.slice(page * rowsPerPage, (page + 1) * rowsPerPage).map(body => (
               <TableRow hover role="checkbox" tabIndex={-1} key={body.id}>
                 {Object.values(body)
                   .slice(1)
-                  .map(tableData => (
-                    <TableCell>{tableData}</TableCell>
+                  .map((tableData, i) => (
+                    <TableCell key={i}>{tableData}</TableCell>
                   ))}
               </TableRow>
             ))}

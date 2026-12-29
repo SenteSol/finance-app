@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Grid, Box } from "@mui/material";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
@@ -8,23 +8,8 @@ import barchart from "../../../components/charts/barchart";
 import areaChart from "../../../components/charts/areaChart";
 
 const Dashboard = ({ clients, currency, monthlyRevenue }) => {
-  const [clientData, setClientData] = useState([]);
   const classes = useStyles();
-
-  useEffect(() => {
-    refactoredClientData(clients);
-  }, [clients]);
-
-  const refactoredClientData = data => {
-    const clientDetails = [];
-    Object.keys(data).forEach(key => {
-      clientDetails.push({
-        name: key,
-        y: clients[key]
-      });
-    });
-    setClientData(clientDetails);
-  };
+  const clientData = Object.entries(clients).map(([name, y]) => ({ name, y }));
 
   return (
     <>

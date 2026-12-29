@@ -1,30 +1,25 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Grid } from "@material-ui/core";
 import { Link } from "react-router-dom";
 import VisibilityIcon from "@material-ui/icons/Visibility";
 import ContentUI from "../../../components/content-ui";
+import ErrorMessage from "../../../components/error-message";
 import { getLoans } from "../../../redux/actions/loans/actions/loan.actions";
 import { useStyles } from "./loansStyles";
 import TableList from "../../../components/table";
 import { columns, pathname, section } from "../../../constants/views/loans";
 import AddButton from "../../../components/addButton";
 
-const GetLoansView = props => {
-  const [allLoans, setAllLoans] = useState([]);
+const GetLoansView = () => {
   const classes = useStyles();
   const dispatch = useDispatch();
   const loans = useSelector(state => state?.loans.loans);
+  const error = useSelector(state => state?.loans.error);
 
   useEffect(() => {
     dispatch(getLoans());
   }, []);
-
-  useEffect(() => {
-    if (loans.length) {
-      setAllLoans(cleanTableData(loans));
-    }
-  }, [loans]);
 
   const cleanTableData = tableData =>
     tableData.map(data => ({
@@ -48,8 +43,7 @@ const GetLoansView = props => {
     }));
 
   return (
-    <ContentUI props={props}>
-      {" "}
+    <ContentUI>
       <Grid
         container
         direction="row"
@@ -60,7 +54,8 @@ const GetLoansView = props => {
         className={classes.clientGrid}
       >
         <AddButton pathname={pathname} section={section} />
-        <TableList tableBodies={allLoans} tableHeaders={columns} />
+        <ErrorMessage error={error} />
+        <TableList tableBodies={cleanTableData(loans)} tableHeaders={columns} />
       </Grid>
     </ContentUI>
   );

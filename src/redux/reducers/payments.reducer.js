@@ -14,6 +14,7 @@ const paymentsReducer = (state = initialState, action) => {
     case loadingActions.LOADING_DATA:
       return {
         ...state,
+        payments: [],
         loading: true
       };
     case paymentActionTypes.GET_ALL_PAYMENTS:
@@ -34,6 +35,12 @@ const paymentsReducer = (state = initialState, action) => {
         error: {},
         loading: false,
         delete: false
+      };
+    case paymentActionTypes.PAYMENT_REQUEST_FAILED:
+      return {
+        ...state,
+        error: action.payload,
+        loading: false
       };
     default:
       return state;

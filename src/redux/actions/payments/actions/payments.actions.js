@@ -1,26 +1,19 @@
 import { instance } from "../../../../config/client";
 import { getPaymentsAction, addPaymentAction, paymentActionFailed } from "./payments.types";
 import { loadingAction } from "../../loader/loading.actions";
+import { request } from "../../request";
 
-export const getPayments = id => dispatch => {
+export const getPayments = loanId => dispatch => {
   dispatch(loadingAction());
-  instance
-    .get(`payment/loans/${id}`)
-    .then(res => {
-      dispatch(getPaymentsAction(res.data));
-    })
-    .catch(err => {
-      dispatch(paymentActionFailed(err.response.data));
-    });
+  return dispatch(
+    request(
+      () => instance.get(`payment/loans/${loanId}`),
+      // Without any payments, the API answers with a message instead of a list
+      data => getPaymentsAction(Array.isArray(data) ? data : []),
+      paymentActionFailed
+    )
+  );
 };
 
-export const addPayment = (loanData, id) => dispatch => {
-  instance
-    .post(`payment/${id}`, loanData)
-    .then(res => {
-      dispatch(addPaymentAction(res.data));
-    })
-    .catch(err => {
-      dispatch(paymentActionFailed(err.response.data));
-    });
-};
+export const addPayment = (paymentData, loanId) =>
+  request(() => instance.post(`payment/${loanId}`, paymentData), addPaymentAction, paymentActionFailed);

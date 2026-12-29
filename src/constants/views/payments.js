@@ -9,8 +9,5 @@ export const columns = [
 export const section = "Payment";
 
 export const CURRENCY_REQUIRED = "Currency required";
-export const AMOUNT_REQUIRED = "Amount required";
-export const RATE_REQUIRED = "City required";
+export const AMOUNT_REQUIRED = "Enter an amount greater than zero";
 export const DATE_PAID_REQUIRED = "Date Paid Required";
-
-export const CURRENCIES = ["UGX", "USD", "EUR"];

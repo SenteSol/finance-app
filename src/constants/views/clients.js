@@ -13,6 +13,6 @@ export const pathname = "/clients/add-client/";
 export const CLIENT_NAME_REQUIRED = "Client name required";
 export const ADDRESS_REQUIRED = "Address required";
 export const CITY_REQUIRED = "City required";
-export const COUNTRY_REQUIRED = "County required";
+export const COUNTRY_REQUIRED = "Country required";
 export const CLIENT_EMAIL_REQUIRED = "Client email required";
 export const CLIENT_NUMBER_REQUIRED = "Contact number required";

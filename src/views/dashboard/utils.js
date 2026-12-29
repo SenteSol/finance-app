@@ -1,115 +1,59 @@
 import dayjs from "dayjs";
 
-export const getMostValuedCustomers = (loans, euroRate, dollarRate) => {
-  const largestClients = {};
+const MONTHS_SHOWN = 12;
+const TOP_CUSTOMERS = 5;
 
-  loans.forEach(loan => {
-    const { client, interestAmount } = loan;
-    const amount = convertCurrencyToInteger(interestAmount, euroRate, dollarRate);
-    if (Object.keys(largestClients).includes(loan.client) && amount !== 0) {
-      largestClients[client] = Number(Object.values(largestClients)) + Number(amount);
-    } else if (amount !== 0) {
-      largestClients[client] = amount;
-    }
-  });
+// Fixed rates, used only to compare loans in different currencies
+const UGX_PER_USD = 3500;
+const USD_PER_EUR = 1.2;
 
-  return Object.fromEntries(Object.entries(largestClients).sort(([, a], [, b]) => b - a));
+const currencyOf = amount => {
+  if (amount.includes("UGX")) return "UGX";
+  return amount.includes("$") ? "USD" : "EUR";
 };
 
-const convertCurrencyToInteger = interestAmount => {
-  if (interestAmount.includes("UGX")) {
-    return parseInt(interestAmount.replace(/,/g, "").replace(".", "").split("").slice(4, -2).join(""), 10) / 3500;
-  }
-  if (interestAmount.includes("$")) {
-    return parseInt(interestAmount.replace(/,/g, "").replace(".", "").split("").slice(1, -2).join(""), 10);
-  }
-  return parseInt(interestAmount.replace(/,/g, "").replace(".", "").split("").slice(1, -2).join(""), 10) * 1.2;
+const convertToDollars = amount => {
+  const value = parseFloat(amount.replace(/[^\d.-]/g, ""));
+  const currency = currencyOf(amount);
+  if (currency === "UGX") return value / UGX_PER_USD;
+  return currency === "EUR" ? value * USD_PER_EUR : value;
+};
+
+export const getMostValuedCustomers = loans => {
+  const revenue = {};
+  loans.forEach(({ client, interestAmount }) => {
+    const amount = convertToDollars(interestAmount);
+    if (amount > 0) revenue[client] = (revenue[client] ?? 0) + amount;
+  });
+  return Object.fromEntries(
+    Object.entries(revenue)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, TOP_CUSTOMERS)
+  );
 };
 
 export const calculatePopularCurrency = loans => {
-  const shillingPayments = [0];
-  const dollarPayments = [0];
-  const euroPayments = [0];
-
-  loans.forEach(loan => {
-    const { amount } = loan;
-    if (amount.includes("UGX")) {
-      shillingPayments.push(
-        parseInt(amount.replace(/,/g, "").replace(".", "").split("").slice(4, -2).join(""), 10) / 3500
-      );
-    }
-    if (amount.includes("$")) {
-      dollarPayments.push(parseInt(amount.replace(/,/g, "").replace(".", "").split("").slice(1, -2).join(""), 10));
-    }
-
-    if (amount.includes("€")) {
-      euroPayments.push(parseInt(amount.replace(/,/g, "").replace(".", "").split("").slice(1, -2).join(""), 10) * 1.2);
-    }
+  const totals = { USD: 0, UGX: 0, EUR: 0 };
+  loans.forEach(({ amount }) => {
+    totals[currencyOf(amount)] += convertToDollars(amount);
   });
-
-  const reducer = (accumulator, currentValue) => accumulator + currentValue;
-
-  const totalShillings = shillingPayments.reduce(reducer);
-  const totalDollars = dollarPayments.reduce(reducer);
-  const totalEuros = euroPayments.reduce(reducer);
-  const total = totalShillings + totalDollars + totalEuros;
-  const shillingPercentage = Math.round((totalShillings / total) * 100);
-  const dollarPercentage = Math.round((totalDollars / total) * 100);
-  const euroPercentage = Math.round((totalEuros / total) * 100);
-
-  return [
-    ["USD", dollarPercentage],
-    ["UGX", shillingPercentage],
-    ["EUR", euroPercentage]
-  ];
+  const total = totals.USD + totals.UGX + totals.EUR;
+  return Object.entries(totals).map(([currency, value]) => [currency, total ? Math.round((value / total) * 100) : 0]);
 };
 
-export const calculateRevenuePerMonth = (loans, euroRate, dollarRate) => {
-  const currentDate = dayjs(Date.now());
-  const interestData = [];
-  const interestLoans = loans.filter(loan => loan.rate !== "0%");
-  interestLoans.forEach(loan => {
-    const { interestAmount, months, client, dateDisbursed } = loan;
-    const dateDiff = currentDate.diff(dateDisbursed, "month");
-    const amount = convertCurrencyToInteger(interestAmount, euroRate, dollarRate);
-    interestData.push({
-      client,
-      months,
-      amount: Math.round(amount / months),
-      monthsAgo: dateDiff
-    });
-  });
-  const monthlyInterest = getMonthlyInterest(interestData);
-  return sumMonthlyInterest(monthlyInterest);
-};
-
-const getMonthlyInterest = interestData => {
-  const interestArray = [];
-  interestData.forEach(interest => {
-    const max = 12;
-    if (interest && interest?.months < max) {
-      const maxDiff = max - interest.monthsAgo;
-      // TODO this needs to be cleaned up it is preventing revenue chart from loading
-      const isBefore = Array(maxDiff < 0 ? 0 : maxDiff).fill(0);
-      const isCurrent = Array(Number(interest.months)).fill(interest.amount);
-
-      interestArray.push([...isBefore, ...isCurrent]);
-    } else {
-      interestArray.push(Array(Number(max)).fill(interest.amount));
-    }
-  });
-  return interestArray;
-};
-const sumMonthlyInterest = array => {
-  const newArray = [];
-  array.forEach(sub => {
-    sub.forEach((num, index) => {
-      if (newArray[index]) {
-        newArray[index] += num;
-      } else {
-        newArray[index] = num;
+// One total per month, oldest first. A loan earns the same amount in each of
+// its completed months, counted from the day it was disbursed.
+export const calculateRevenuePerMonth = loans => {
+  const revenue = Array(MONTHS_SHOWN).fill(0);
+  loans
+    .filter(({ months }) => months > 0)
+    .forEach(({ interestAmount, months, dateDisbursed }) => {
+      const monthlyAmount = Math.round(convertToDollars(interestAmount) / months);
+      const start = MONTHS_SHOWN - dayjs().diff(dateDisbursed, "month");
+      const end = Math.min(start + months, MONTHS_SHOWN);
+      for (let month = Math.max(start, 0); month < end; month++) {
+        revenue[month] += monthlyAmount;
       }
     });
-  });
-  return newArray;
+  return revenue;
 };

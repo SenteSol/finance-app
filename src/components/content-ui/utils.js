@@ -1,4 +1,4 @@
 export const username = auth => {
-  const { currentUser } = auth;
-  return `${currentUser?.firstName} ${currentUser?.lastName}`;
+  const { firstName, lastName } = auth?.currentUser ?? {};
+  return [firstName, lastName].filter(Boolean).join(" ");
 };
