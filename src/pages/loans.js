@@ -3,7 +3,7 @@ import { Route, useRouteMatch, Switch } from "react-router-dom";
 import GetLoansView from "../views/loans/get-loans-view";
 import AddLoanView from "../views/loans/add-loans-view/add-loan-view";
 
-const Loans = () => {
+function Loans() {
   const { path } = useRouteMatch();
   return (
     <Switch>
@@ -11,6 +11,6 @@ const Loans = () => {
       <Route path={`${path}/add-loan`} component={AddLoanView} />
     </Switch>
   );
-};
+}
 
 export default Loans;

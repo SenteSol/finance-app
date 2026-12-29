@@ -9,7 +9,7 @@ import TableList from "../../../components/table";
 import { columns, section } from "../../../constants/views/payments";
 import AddButton from "../../../components/addButton";
 
-const GetPaymentsView = ({ match }) => {
+function GetPaymentsView({ match }) {
   const { id } = match.params;
   const classes = useStyles();
   const dispatch = useDispatch();
@@ -47,6 +47,6 @@ const GetPaymentsView = ({ match }) => {
       </Grid>
     </ContentUI>
   );
-};
+}
 
 export default GetPaymentsView;

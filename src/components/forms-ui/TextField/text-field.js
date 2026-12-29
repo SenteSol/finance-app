@@ -2,7 +2,7 @@ import React from "react";
 import { TextField } from "@material-ui/core";
 import { useField } from "formik";
 
-const TextFieldWrapper = ({ name, ...otherProps }) => {
+function TextFieldWrapper({ name, ...otherProps }) {
   const [field, mata] = useField(name);
   const configTextField = {
     ...field,
@@ -16,6 +16,6 @@ const TextFieldWrapper = ({ name, ...otherProps }) => {
     configTextField.helperText = mata.error;
   }
   return <TextField {...configTextField} />;
-};
+}
 
 export default TextFieldWrapper;

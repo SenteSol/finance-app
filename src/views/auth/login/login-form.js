@@ -5,7 +5,7 @@ import { Grid, Button } from "@material-ui/core";
 import TextFieldWrapper from "../../../components/forms-ui/TextField";
 import { useStyles } from "../authStyles";
 
-const LoginForm = () => {
+function LoginForm() {
   const classes = useStyles();
 
   return (
@@ -30,6 +30,6 @@ const LoginForm = () => {
       </Grid>
     </Form>
   );
-};
+}
 
 export default LoginForm;

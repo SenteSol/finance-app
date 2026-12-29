@@ -26,7 +26,7 @@ const validationSchema = Yup.object({
   comment: Yup.string()
 });
 
-const AddLoanView = () => {
+function AddLoanView() {
   const history = useHistory();
   const dispatch = useDispatch();
   const error = useSelector(state => state.loans.error);
@@ -51,6 +51,6 @@ const AddLoanView = () => {
       </Formik>
     </ContentUI>
   );
-};
+}
 
 export default AddLoanView;

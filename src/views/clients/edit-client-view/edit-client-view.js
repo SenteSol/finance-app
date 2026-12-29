@@ -6,7 +6,7 @@ import ErrorMessage from "../../../components/error-message";
 import ClientForm from "../client-form";
 import { getClient, editClient } from "../../../redux/actions/clients/actions/client.actions";
 
-const EditClientView = ({ match }) => {
+function EditClientView({ match }) {
   const { id } = match.params;
   const history = useHistory();
   const dispatch = useDispatch();
@@ -28,6 +28,6 @@ const EditClientView = ({ match }) => {
       <ClientForm client={client} onSubmit={handleSubmit} onClose={closePage} />
     </ContentUI>
   );
-};
+}
 
 export default EditClientView;

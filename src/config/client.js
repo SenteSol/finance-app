@@ -7,13 +7,10 @@ export const instance = axios.create({
 });
 
 instance.interceptors.request.use(config => {
-  const newConfig = config;
   if (localStorage.jwtToken) {
-    newConfig.headers.common.Authorization = localStorage.jwtToken;
-  } else {
-    delete newConfig.headers.common.Authorization;
+    config.headers.set("Authorization", localStorage.jwtToken);
   }
-  return newConfig;
+  return config;
 });
 
 instance.interceptors.response.use(undefined, error => {

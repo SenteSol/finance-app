@@ -5,7 +5,7 @@ import { Alert } from "@mui/material";
 // or a single key such as `error` or `email`
 const getMessage = error => error?.validation?.body?.message ?? error?.message ?? Object.values(error ?? {})[0];
 
-const ErrorMessage = ({ error }) => {
+function ErrorMessage({ error }) {
   const message = typeof error === "string" ? error : getMessage(error);
   if (!message || typeof message !== "string") return null;
   return (
@@ -13,6 +13,6 @@ const ErrorMessage = ({ error }) => {
       {message}
     </Alert>
   );
-};
+}
 
 export default ErrorMessage;

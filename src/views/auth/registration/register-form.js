@@ -5,7 +5,7 @@ import { Grid, Button } from "@material-ui/core";
 import TextFieldWrapper from "../../../components/forms-ui/TextField";
 import { useStyles } from "../authStyles";
 
-const RegisterForm = () => {
+function RegisterForm() {
   const classes = useStyles();
 
   return (
@@ -39,6 +39,6 @@ const RegisterForm = () => {
       </Grid>
     </Form>
   );
-};
+}
 
 export default RegisterForm;

@@ -18,7 +18,7 @@ const getModalStyle = () => {
   };
 };
 
-const SimpleModal = ({ clientId, clientName }) => {
+function SimpleModal({ clientId, clientName }) {
   const dispatch = useDispatch();
   const classes = useStyles();
   // getModalStyle is not a pure function, we roll the style only on the first render
@@ -77,6 +77,6 @@ const SimpleModal = ({ clientId, clientName }) => {
       </Modal>
     </>
   );
-};
+}
 
 export default SimpleModal;

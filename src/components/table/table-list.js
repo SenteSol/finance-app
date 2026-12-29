@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TablePagination, TableRow } fro
 
 import { StyledPaper, StyledTableContainer } from "./tableStyles";
 
-const TableList = ({ tableBodies, tableHeaders }) => {
+function TableList({ tableBodies, tableHeaders }) {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
@@ -53,6 +53,6 @@ const TableList = ({ tableBodies, tableHeaders }) => {
       />
     </StyledPaper>
   );
-};
+}
 
 export default TableList;

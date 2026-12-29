@@ -27,7 +27,7 @@ const mapFields = getValue => Object.fromEntries(FIELDS.map(field => [field.name
 
 const validationSchema = Yup.object(mapFields(({ required }) => Yup.string().required(required)));
 
-const ClientForm = ({ client = {}, onSubmit, onClose }) => {
+function ClientForm({ client = {}, onSubmit, onClose }) {
   const classes = useStyles();
   return (
     <Formik
@@ -48,6 +48,6 @@ const ClientForm = ({ client = {}, onSubmit, onClose }) => {
       </Form>
     </Formik>
   );
-};
+}
 
 export default ClientForm;
