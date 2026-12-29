@@ -1,19 +1,18 @@
 import React from "react";
-import { useStyles } from "./logoStyles";
+import { Box } from "@mui/material";
+import { COLORS } from "../../styles/theme";
 
-function Logo(props) {
-  const { size } = props;
-  const classes = useStyles();
-  return size ? (
-    <span className={classes.largeLogo}>
-      $ente <span className={classes.logoBorder}>sol</span>
-    </span>
-  ) : (
-    <span className={classes.logo}>
-      <strong>
-        $ente <span className={classes.logoBorder}>sol</span>
-      </strong>
-    </span>
+function Logo({ size = "1.375rem" }) {
+  return (
+    <Box component="span" sx={{ fontSize: size, fontWeight: 700, color: COLORS.RED, whiteSpace: "nowrap" }}>
+      $ente
+      <Box
+        component="span"
+        sx={{ bgcolor: COLORS.RED, color: "#fff", px: "0.4em", py: "0.08em", ml: "0.2em", borderRadius: "0.2em" }}
+      >
+        sol
+      </Box>
+    </Box>
   );
 }
 

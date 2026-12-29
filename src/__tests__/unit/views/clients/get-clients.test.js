@@ -34,8 +34,7 @@ describe("Get clients Tests", () => {
       </RenderWithRouterMatch>
     );
 
-    screen.debug();
-    expect(screen.getByText("Add Client")).toBeTruthy();
+    expect(screen.getByText("Add client")).toBeTruthy();
     expect(getByText("Uganda")).toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import { instance } from "../../../../config/client";
+import { loadingClientsAction } from "../../loader/loading.actions";
 import { request } from "../../request";
 import {
   getClientsAction,
@@ -9,8 +10,10 @@ import {
   editClientAction
 } from "./client.types";
 
-export const getClients = () =>
-  request(() => instance.get("client/manager/email"), getClientsAction, clientActionFailed);
+export const getClients = () => dispatch => {
+  dispatch(loadingClientsAction());
+  return dispatch(request(() => instance.get("client/manager/email"), getClientsAction, clientActionFailed));
+};
 
 export const getClient = clientId =>
   request(() => instance.get(`client/${clientId}`), getAClientAction, clientActionFailed);

@@ -20,7 +20,6 @@ describe("Dahsboard Tests", () => {
         <DashboardView />
       </RenderWithRouterMatch>
     );
-    screen.debug();
-    expect(screen.getByText("Dashboard")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Dashboard" })).toBeTruthy();
   });
 });

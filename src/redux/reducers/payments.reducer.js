@@ -11,7 +11,7 @@ const initialState = {
 
 const paymentsReducer = (state = initialState, action) => {
   switch (action.type) {
-    case loadingActions.LOADING_DATA:
+    case loadingActions.LOADING_PAYMENTS:
       return {
         ...state,
         payments: [],

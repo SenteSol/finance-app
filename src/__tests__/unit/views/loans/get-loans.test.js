@@ -20,6 +20,6 @@ describe("Get Loan Tests", () => {
         <GetLoansView />
       </RenderWithRouterMatch>
     );
-    expect(screen.getByText("Add Loan")).toBeTruthy();
+    expect(screen.getByText("Add loan")).toBeTruthy();
   });
 });

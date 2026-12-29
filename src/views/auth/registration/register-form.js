@@ -1,42 +1,33 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 import { Form } from "formik";
-import { Grid, Button } from "@material-ui/core";
+import { Button, Link, Stack } from "@mui/material";
 import TextFieldWrapper from "../../../components/forms-ui/TextField";
-import { useStyles } from "../authStyles";
 
 function RegisterForm() {
-  const classes = useStyles();
-
   return (
-    <Form>
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6}>
-          <TextFieldWrapper id="firstName" label="First Name" name="firstName" />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextFieldWrapper id="lastName" label="Last Name" name="lastName" />
-        </Grid>
-        <Grid item xs={12}>
-          <TextFieldWrapper id="email" label="Email Address" name="email" />
-        </Grid>
-        <Grid item xs={12}>
-          <TextFieldWrapper id="password" label="Password" name="password" type="password" />
-        </Grid>
-        <Grid item xs={12}>
-          <TextFieldWrapper id="confirmPassword" label="Confirm Password" name="confirmPassword" type="password" />
-        </Grid>
-        <Button type="submit" fullWidth variant="contained" color="primary" className={classes.submit}>
-          Sign Up
+    <Form noValidate>
+      <Stack spacing={2.5}>
+        <Stack direction="row" spacing={2}>
+          <TextFieldWrapper id="firstName" name="firstName" label="First name" autoComplete="given-name" />
+          <TextFieldWrapper id="lastName" name="lastName" label="Last name" autoComplete="family-name" />
+        </Stack>
+        <TextFieldWrapper id="email" name="email" label="Email" type="email" autoComplete="email" />
+        <TextFieldWrapper id="password" name="password" label="Password" type="password" autoComplete="new-password" />
+        <TextFieldWrapper
+          id="confirmPassword"
+          name="confirmPassword"
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+        />
+        <Button type="submit" variant="contained" size="large">
+          Create account
         </Button>
-        <Grid container justifyContent="flex-start">
-          <Grid item>
-            <Link to="/" variant="body2" className={classes.authLink}>
-              Already have an account? Sign in
-            </Link>
-          </Grid>
-        </Grid>
-      </Grid>
+        <Link component={RouterLink} to="/" color="secondary">
+          Log in to an existing account
+        </Link>
+      </Stack>
     </Form>
   );
 }

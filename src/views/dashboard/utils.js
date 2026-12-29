@@ -1,23 +1,11 @@
 import dayjs from "dayjs";
+import { convertToDollars, currencyOf } from "../../utils/money";
+import { daysToInterest, isOpen, principalOf } from "../../utils/loans";
 
 const MONTHS_SHOWN = 12;
 const TOP_CUSTOMERS = 5;
 
-// Fixed rates, used only to compare loans in different currencies
-const UGX_PER_USD = 3500;
-const USD_PER_EUR = 1.2;
-
-const currencyOf = amount => {
-  if (amount.includes("UGX")) return "UGX";
-  return amount.includes("$") ? "USD" : "EUR";
-};
-
-const convertToDollars = amount => {
-  const value = parseFloat(amount.replace(/[^\d.-]/g, ""));
-  const currency = currencyOf(amount);
-  if (currency === "UGX") return value / UGX_PER_USD;
-  return currency === "EUR" ? value * USD_PER_EUR : value;
-};
+const sum = values => values.reduce((total, value) => total + value, 0);
 
 export const getMostValuedCustomers = loans => {
   const revenue = {};
@@ -37,7 +25,7 @@ export const calculatePopularCurrency = loans => {
   loans.forEach(({ amount }) => {
     totals[currencyOf(amount)] += convertToDollars(amount);
   });
-  const total = totals.USD + totals.UGX + totals.EUR;
+  const total = sum(Object.values(totals));
   return Object.entries(totals).map(([currency, value]) => [currency, total ? Math.round((value / total) * 100) : 0]);
 };
 
@@ -57,3 +45,33 @@ export const calculateRevenuePerMonth = loans => {
     });
   return revenue;
 };
+
+export const getMonthLabels = () =>
+  Array.from({ length: MONTHS_SHOWN }, (_, i) =>
+    dayjs()
+      .subtract(MONTHS_SHOWN - i, "month")
+      .format("MMM YYYY")
+  );
+
+export const revenueByCurrency = loans =>
+  ["USD", "UGX", "EUR"].map(currency => ({
+    currency,
+    revenue: calculateRevenuePerMonth(loans.filter(({ amount }) => currencyOf(amount) === currency))
+  }));
+
+export const summariseLoans = loans => {
+  const open = loans.filter(isOpen);
+  return {
+    owed: sum(open.map(({ totalOwed }) => convertToDollars(totalOwed))),
+    principal: sum(open.map(loan => convertToDollars(principalOf(loan)))),
+    interest: sum(loans.map(({ interestAmount }) => convertToDollars(interestAmount))),
+    openLoans: open.length,
+    borrowers: new Set(open.map(({ client }) => client)).size
+  };
+};
+
+export const getNextInterest = (loans, limit = 5) =>
+  loans
+    .filter(loan => isOpen(loan) && parseFloat(loan.rate) > 0)
+    .sort((a, b) => daysToInterest(a) - daysToInterest(b))
+    .slice(0, limit);

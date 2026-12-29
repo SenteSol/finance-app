@@ -2,8 +2,9 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getLoans } from "../../../redux/actions/loans/actions/loan.actions";
 import ContentUI from "../../../components/content-ui";
-import ErrorMessage from "../../../components/error-message";
-import { getMostValuedCustomers, calculatePopularCurrency, calculateRevenuePerMonth } from "../utils";
+import EmptyState from "../../../components/empty-state";
+import LinkButton from "../../../components/link-button";
+import Panel from "../../../components/panel";
 import Dashboard from "./dashboard";
 
 function DashboardView() {
@@ -15,16 +16,19 @@ function DashboardView() {
   }, []);
 
   return (
-    <ContentUI>
-      <ErrorMessage error={error} />
-      {loading ? (
-        <>Loading</>
-      ) : (
-        <Dashboard
-          clients={getMostValuedCustomers(loans)}
-          currency={calculatePopularCurrency(loans)}
-          monthlyRevenue={calculateRevenuePerMonth(loans)}
-        />
+    <ContentUI
+      title="Dashboard"
+      error={error}
+      loading={loading}
+      action={<LinkButton to="/loans/add-loan">Add loan</LinkButton>}
+    >
+      {loans.length > 0 && <Dashboard loans={loans} />}
+      {loans.length === 0 && !loading && (
+        <Panel>
+          <EmptyState title="Nothing to chart yet">
+            Add a client, then a loan. Interest and balances show up here.
+          </EmptyState>
+        </Panel>
       )}
     </ContentUI>
   );
