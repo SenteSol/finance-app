@@ -1,6 +1,7 @@
 import { Form } from "formik";
 import { Button, Stack } from "@mui/material";
 import Panel from "../panel";
+import SubmitButton from "./submit-button";
 
 function FormPanel({ saveLabel, onClose, disabled, children }) {
   return (
@@ -9,9 +10,9 @@ function FormPanel({ saveLabel, onClose, disabled, children }) {
         <Stack spacing={2.5}>
           {children}
           <Stack direction="row" spacing={1.5}>
-            <Button type="submit" variant="contained" id="save" disabled={disabled}>
+            <SubmitButton id="save" disabled={disabled}>
               {saveLabel}
-            </Button>
+            </SubmitButton>
             <Button color="inherit" onClick={onClose} id="close">
               Cancel
             </Button>

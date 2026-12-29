@@ -13,6 +13,7 @@ import { columns } from "../../../constants/views/clients";
 
 const toRow = ({ clientId, clientName, clientContactEmail, clientContactNumber, address, city, country }) => ({
   id: clientId,
+  searchText: [clientName, clientContactEmail, clientContactNumber, address, city, country].join(" "),
   name: <strong>{clientName}</strong>,
   email: clientContactEmail,
   number: clientContactNumber,
@@ -46,11 +47,17 @@ function ClientsView() {
   }, [deleted]);
 
   return (
-    <ContentUI title="Clients" error={error} action={<LinkButton to="/clients/add-client">Add client</LinkButton>}>
+    <ContentUI
+      title="Clients"
+      error={error}
+      loading={loading}
+      action={<LinkButton to="/clients/add-client">Add client</LinkButton>}
+    >
       <TableList
         columns={columns}
         rows={clients.map(toRow)}
         loading={loading}
+        searchLabel="Search clients"
         empty={<EmptyState title="No clients yet">Add the first person or business you lend to.</EmptyState>}
       />
     </ContentUI>

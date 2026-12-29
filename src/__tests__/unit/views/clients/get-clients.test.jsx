@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import ClientsView from "../../../../views/clients/get-clients-view";
 import { instance } from "../../../../config/client";
 import { client } from "../../../__fixtures__/client";
@@ -15,5 +15,9 @@ describe("Get clients Tests", () => {
 
     expect(screen.getByText("Add client")).toBeInTheDocument();
     expect(await screen.findByText("Uganda")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Search clients"), { target: { value: client.country } });
+    expect(screen.getByText("Uganda")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Search clients"), { target: { value: "someone else" } });
+    expect(screen.queryByText("Uganda")).toBeNull();
   });
 });

@@ -16,7 +16,42 @@ test("explains what to do when there are no rows", () => {
   expect(screen.getByText("No clients yet")).toBeInTheDocument();
 });
 
-test("does not claim there is nothing while rows are loading", () => {
+test("shows placeholders instead of claiming there is nothing while rows are loading", () => {
   render(<TableList columns={[]} rows={[]} empty="No clients yet" loading />);
   expect(screen.queryByText("No clients yet")).not.toBeInTheDocument();
+  expect(screen.getByTestId("table-placeholder")).toBeInTheDocument();
+});
+
+describe("search", () => {
+  const names = [
+    "Acme Hardware Kampala",
+    "Namuli Tailors Kampala",
+    ...Array.from({ length: 10 }, (_, i) => `Shop ${i}`)
+  ];
+  const rows = names.map(name => ({ id: name, name, searchText: name }));
+  const search = value => fireEvent.change(screen.getByLabelText("Search clients"), { target: { value } });
+
+  beforeEach(() => {
+    render(<TableList columns={[{ id: "name", label: "Name" }]} rows={rows} searchLabel="Search clients" />);
+  });
+
+  test("keeps the rows that contain every word, in any order or case", () => {
+    search(" kampala ACME ");
+    expect(screen.getByText("Acme Hardware Kampala")).toBeInTheDocument();
+    expect(screen.queryByText("Namuli Tailors Kampala")).toBeNull();
+  });
+
+  test("starts from the first page of results", () => {
+    fireEvent.click(screen.getByLabelText("Go to next page"));
+    search("shop");
+    search("");
+    expect(screen.getByText("Acme Hardware Kampala")).toBeInTheDocument();
+  });
+
+  test("says when nothing matches, and can be cleared", () => {
+    search("zebra");
+    expect(screen.getByText("Nothing matches “zebra”")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Clear search"));
+    expect(screen.getByText("Acme Hardware Kampala")).toBeInTheDocument();
+  });
 });
