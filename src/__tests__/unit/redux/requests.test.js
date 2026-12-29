@@ -3,8 +3,9 @@ import { instance } from "../../../config/client";
 import { loginUserAction, logoutUserAction } from "../../../redux/actions/auth/actions/auth.types";
 import { getLoansAction } from "../../../redux/actions/loans/actions/loan.types";
 import { registerUser } from "../../../redux/actions/auth/actions/auth.actions";
+import { clearErrorsAction } from "../../../redux/actions/errors";
 import { getLoans } from "../../../redux/actions/loans/actions/loan.actions";
-import { getPayments, addPayment } from "../../../redux/actions/payments/actions/payments.actions";
+import { addPayment } from "../../../redux/actions/payments/actions/payments.actions";
 import { editClient } from "../../../redux/actions/clients/actions/client.actions";
 import { createToken } from "../../__fixtures__/token";
 
@@ -39,10 +40,11 @@ describe("API requests", () => {
     expect(store.getState().payments.error.message).toBe("You cannot pay more than is owed");
   });
 
-  test("a loan without payments gives an empty list", async () => {
-    respondWith(200, { message: "There are no payments for this loan" });
-    await store.dispatch(getPayments("loan-1"));
-    expect(store.getState().payments.payments).toEqual([]);
+  test("a new page starts without the errors of the previous one", async () => {
+    respondWith(400, { message: "You cannot pay more than is owed" });
+    await store.dispatch(addPayment({}, "loan-1"));
+    store.dispatch(clearErrorsAction());
+    expect(store.getState().payments.error).toBe("");
   });
 
   test("editing a client stores the updated client", async () => {

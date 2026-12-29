@@ -38,6 +38,9 @@ describe("Main steps", () => {
     cy.intercept("POST", "**/auth/login", { token });
     cy.intercept("GET", "**/client/manager/email", [client]);
     cy.intercept("GET", "**/finance/manager/email", [loan]);
+    // Lists ask for one page at a time, unlike the dashboard and the forms
+    cy.intercept({ pathname: "**/client/manager/email", query: { page: "1" } }, { items: [client], total: 1 });
+    cy.intercept({ pathname: "**/finance/manager/email", query: { page: "1" } }, { items: [loan], total: 1 });
     logIn();
   });
 

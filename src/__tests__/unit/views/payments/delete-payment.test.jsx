@@ -18,8 +18,8 @@ const loan = { loanId: "test", client: "Acme", amount: "$1,000.00", totalOwed: "
 const mockApi = () => {
   let deleted = false;
   vi.spyOn(instance, "get").mockImplementation(async url => {
-    if (url.startsWith("payment")) return { data: deleted ? { message: "None" } : [payment] };
-    return { data: [deleted ? { ...loan, totalOwed: "$1,000.00" } : loan] };
+    if (url.startsWith("payment")) return { data: deleted ? { items: [], total: 0 } : { items: [payment], total: 1 } };
+    return { data: deleted ? { ...loan, totalOwed: "$1,000.00" } : loan };
   });
   return vi.spyOn(instance, "delete").mockImplementation(async () => {
     deleted = true;

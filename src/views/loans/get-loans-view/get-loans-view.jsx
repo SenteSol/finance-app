@@ -1,14 +1,12 @@
-import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { Typography } from "@mui/material";
 import ContentUI from "../../../components/content-ui";
 import EmptyState from "../../../components/empty-state";
 import InterestPill from "../../../components/interest-pill";
 import LinkButton from "../../../components/link-button";
 import TableList from "../../../components/table";
-import { getLoans } from "../../../redux/actions/loans/actions/loan.actions";
 import { columns } from "../../../constants/views/loans";
 import { principalOf } from "../../../utils/loans";
+import { usePagedList } from "../../../utils/use-paged-list";
 
 const withDetail = (value, detail) => (
   <>
@@ -23,7 +21,6 @@ const withDetail = (value, detail) => (
 
 const toRow = loan => ({
   id: loan.loanId,
-  searchText: [loan.client, loan.comment, loan.amount, loan.dateDisbursed].join(" "),
   client: withDetail(<strong>{loan.client}</strong>, loan.comment),
   amount: withDetail(loan.amount, loan.dateDisbursed),
   principal: principalOf(loan),
@@ -41,24 +38,19 @@ const toRow = loan => ({
 });
 
 function GetLoansView() {
-  const dispatch = useDispatch();
-  const { loans, error, loading } = useSelector(state => state.loans);
-
-  useEffect(() => {
-    dispatch(getLoans());
-  }, []);
+  const list = usePagedList("finance/manager/email");
 
   return (
     <ContentUI
       title="Loans"
-      error={error}
-      loading={loading}
+      error={list.error}
+      loading={list.loading}
       action={<LinkButton to="/loans/add-loan">Add loan</LinkButton>}
     >
       <TableList
         columns={columns}
-        rows={loans.map(toRow)}
-        loading={loading}
+        list={list}
+        toRow={toRow}
         searchLabel="Search loans"
         empty={<EmptyState title="No loans yet">Add a client first, then record what you lent them.</EmptyState>}
       />

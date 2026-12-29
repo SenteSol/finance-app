@@ -1,0 +1,75 @@
+import { useEffect, useState } from "react";
+import { instance } from "../config/client";
+import { errorFrom } from "../redux/actions/request";
+
+export const PAGE_SIZES = [10, 25, 100];
+const SEARCH_DELAY = 300;
+
+// Loads one page of a list from the API, which also does the searching.
+// Pages are counted from zero here, and from one in the API.
+export const usePagedList = url => {
+  const [query, setQuery] = useState({ page: 0, limit: PAGE_SIZES[0], search: "" });
+  const [result, setResult] = useState({ items: [], total: 0, search: "" });
+  const [searchText, setSearchText] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Waits for a pause in the typing before searching
+  useEffect(() => {
+    const search = searchText.trim();
+    if (search === query.search) return undefined;
+    const timer = setTimeout(() => setQuery({ ...query, page: 0, search }), SEARCH_DELAY);
+    return () => clearTimeout(timer);
+  }, [searchText, query]);
+
+  useEffect(() => {
+    let isCurrent = true;
+    const { page, limit, search } = query;
+
+    const load = async () => {
+      setLoading(true);
+      try {
+        const { data } = await instance.get(url, { params: { page: page + 1, limit, search } });
+        if (!isCurrent) return;
+        const lastPage = Math.max(0, Math.ceil(data.total / limit) - 1);
+        // Rows can disappear, for example after a delete, so stay on a real page
+        if (page > lastPage) return void setQuery({ ...query, page: lastPage });
+        setResult({ ...data, search });
+        setError(null);
+      } catch (err) {
+        if (isCurrent) setError(errorFrom(err));
+      }
+      if (isCurrent) setLoading(false);
+    };
+
+    load();
+    return () => {
+      isCurrent = false;
+    };
+  }, [url, query]);
+
+  // Resolves to whether the item was deleted
+  const remove = async itemUrl => {
+    try {
+      await instance.delete(itemUrl);
+    } catch (err) {
+      setError(errorFrom(err));
+      return false;
+    }
+    setQuery(current => ({ ...current }));
+    return true;
+  };
+
+  return {
+    ...result,
+    page: query.page,
+    limit: query.limit,
+    setPage: page => setQuery({ ...query, page }),
+    setLimit: limit => setQuery({ ...query, limit, page: 0 }),
+    searchText,
+    setSearchText,
+    loading,
+    error,
+    remove
+  };
+};

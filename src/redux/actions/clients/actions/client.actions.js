@@ -4,7 +4,6 @@ import { request } from "../../request";
 import {
   getClientsAction,
   clientActionFailed,
-  deleteClientAction,
   addClientAction,
   getAClientAction,
   editClientAction
@@ -25,12 +24,5 @@ export const editClient = (clientData, clientId) =>
   request(
     () => instance.put(`client/${clientId}`, clientData),
     ({ checkExistingClient }) => editClientAction(checkExistingClient),
-    clientActionFailed
-  );
-
-export const deleteClient = clientId =>
-  request(
-    () => instance.delete(`client/${clientId}`),
-    () => deleteClientAction(),
     clientActionFailed
   );
