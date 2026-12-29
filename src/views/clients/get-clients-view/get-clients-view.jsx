@@ -6,7 +6,7 @@ import ConfirmDelete from "../../../components/confirm-delete";
 import EmptyState from "../../../components/empty-state";
 import LinkButton from "../../../components/link-button";
 import TableList from "../../../components/table";
-import { columns } from "../../../constants/views/clients";
+import { columns, filters } from "../../../constants/views/clients";
 import { usePagedList } from "../../../utils/use-paged-list";
 
 const toRow = (
@@ -48,6 +48,7 @@ function ClientsView() {
         list={list}
         toRow={client => toRow(client, list.remove)}
         searchLabel="Search clients"
+        filters={filters}
         alwaysPaged
         empty={<EmptyState title="No clients yet">Add the first person or business you lend to.</EmptyState>}
       />

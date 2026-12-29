@@ -1,3 +1,5 @@
+import { CURRENCIES } from "../currencies";
+
 export const columns = [
   { id: "client", label: "Client" },
   { id: "amount", label: "Lent", align: "right" },
@@ -7,6 +9,19 @@ export const columns = [
   { id: "nextInterest", label: "Next interest" },
   { id: "dueDate", label: "Due" },
   { id: "actions", label: "", align: "right" }
+];
+
+export const filters = [
+  {
+    name: "status",
+    label: "Status",
+    options: [
+      { value: "open", label: "Open" },
+      { value: "late", label: "Late" },
+      { value: "cleared", label: "Cleared" }
+    ]
+  },
+  { name: "currency", label: "Currency", options: CURRENCIES.map(currency => ({ value: currency, label: currency })) }
 ];
 
 export const CLIENT_REQUIRED = "Choose a client";

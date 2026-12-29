@@ -7,6 +7,17 @@ export const columns = [
   { id: "actions", label: "", align: "right" }
 ];
 
+export const filters = [
+  {
+    name: "loans",
+    label: "Loans",
+    options: [
+      { value: "open", label: "With open loans" },
+      { value: "none", label: "Without open loans" }
+    ]
+  }
+];
+
 export const CLIENT_NAME_REQUIRED = "Enter the client's name";
 export const ADDRESS_REQUIRED = "Enter an address";
 export const CITY_REQUIRED = "Enter a city";

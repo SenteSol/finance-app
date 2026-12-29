@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import GetLoansView from "../../../../views/loans/get-loans-view/get-loans-view";
 import { instance } from "../../../../config/client";
 import { RenderWithRouterMatch } from "../../../test-utils";
@@ -34,4 +34,12 @@ test("lists a page of loans", async () => {
   expect(screen.getByText("2030-05-06")).toBeInTheDocument();
   expect(screen.getByLabelText("Go to next page")).toBeInTheDocument();
   expect(get).toHaveBeenCalledWith("finance/manager/email", { params: { page: 1, limit: 10, search: "" } });
+
+  fireEvent.mouseDown(screen.getByLabelText("Status"));
+  fireEvent.click(screen.getByRole("option", { name: "Late" }));
+  await waitFor(() =>
+    expect(get).toHaveBeenLastCalledWith("finance/manager/email", {
+      params: { page: 1, limit: 10, search: "", status: "late" }
+    })
+  );
 });

@@ -5,7 +5,7 @@ import EmptyState from "../../../components/empty-state";
 import InterestPill from "../../../components/interest-pill";
 import LinkButton from "../../../components/link-button";
 import TableList from "../../../components/table";
-import { columns } from "../../../constants/views/loans";
+import { columns, filters } from "../../../constants/views/loans";
 import { principalOf } from "../../../utils/loans";
 import { usePagedList } from "../../../utils/use-paged-list";
 
@@ -54,6 +54,7 @@ function GetLoansView() {
         list={list}
         toRow={toRow}
         searchLabel="Search loans"
+        filters={filters}
         alwaysPaged
         empty={<EmptyState title="No loans yet">Add a client first, then record what you lent them.</EmptyState>}
       />
