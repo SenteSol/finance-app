@@ -5,7 +5,14 @@ export default defineConfig({
   plugins: [react()],
   envPrefix: "REACT_APP_",
   server: { port: 3000, open: true },
-  build: { outDir: "build" },
+  build: {
+    outDir: "build",
+    rolldownOptions: {
+      // Netlify runs an obfuscator plugin that breaks the app. It only touches
+      // .js files, so these can go back to .js once the plugin is removed.
+      output: { entryFileNames: "assets/[name]-[hash].mjs", chunkFileNames: "assets/[name]-[hash].mjs" }
+    }
+  },
   test: {
     environment: "jsdom",
     globals: true,
