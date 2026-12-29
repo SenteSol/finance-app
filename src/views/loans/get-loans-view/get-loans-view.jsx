@@ -23,6 +23,7 @@ const withDetail = (value, detail) => (
 
 const toRow = loan => ({
   id: loan.loanId,
+  searchText: [loan.client, loan.comment, loan.amount, loan.dateDisbursed].join(" "),
   client: withDetail(<strong>{loan.client}</strong>, loan.comment),
   amount: withDetail(loan.amount, loan.dateDisbursed),
   principal: principalOf(loan),
@@ -58,6 +59,7 @@ function GetLoansView() {
         columns={columns}
         rows={loans.map(toRow)}
         loading={loading}
+        searchLabel="Search loans"
         empty={<EmptyState title="No loans yet">Add a client first, then record what you lent them.</EmptyState>}
       />
     </ContentUI>

@@ -1,6 +1,7 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Form } from "formik";
-import { Button, Link, Stack } from "@mui/material";
+import { Link, Stack } from "@mui/material";
+import SubmitButton from "../../../components/forms-ui/submit-button";
 import TextFieldWrapper from "../../../components/forms-ui/TextField";
 
 function RegisterForm() {
@@ -20,9 +21,7 @@ function RegisterForm() {
           type="password"
           autoComplete="new-password"
         />
-        <Button type="submit" variant="contained" size="large">
-          Create account
-        </Button>
+        <SubmitButton size="large">Create account</SubmitButton>
         <Link component={RouterLink} to="/" color="secondary">
           Log in to an existing account
         </Link>
