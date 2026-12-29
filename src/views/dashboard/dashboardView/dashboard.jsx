@@ -7,16 +7,7 @@ import Panel from "../../../components/panel";
 import { CURRENCY_COLORS, COLORS } from "../../../styles/theme";
 import { nextInterest } from "../../../utils/loans";
 import { formatMoney } from "../../../utils/money";
-import {
-  calculatePopularCurrency,
-  getLateLoans,
-  getMonthLabels,
-  getMostValuedCustomers,
-  getNextInterest,
-  revenueByCurrency,
-  summariseLate,
-  summariseLoans
-} from "../utils";
+import { getCurrencyShares, getMonthLabels, lateRangeLabel } from "../utils";
 import RevenueChart from "./revenue-chart";
 
 function Figure({ label, value, color = "text.secondary" }) {
@@ -47,11 +38,10 @@ function Bar({ color, width }) {
   return <Box sx={{ height: 10, width: `${width}%`, bgcolor: color }} />;
 }
 
-function Revenue({ loans }) {
+function Revenue({ summary }) {
   const [selectedMonth, setSelectedMonth] = useState(null);
-  const series = useMemo(() => revenueByCurrency(loans), [loans]);
+  const { owed, principal, interest, openLoans, borrowers, revenue: series } = summary;
   const months = useMemo(getMonthLabels, []);
-  const { owed, principal, interest, openLoans, borrowers } = summariseLoans(loans);
 
   const monthTotal = month => series.reduce((total, { revenue }) => total + revenue[month], 0);
   const isSelected = selectedMonth !== null;
@@ -83,6 +73,7 @@ function Revenue({ loans }) {
         <Figure label="Interest, all time" value={formatMoney(interest)} color="secondary.main" />
         <Figure label="Open loans" value={openLoans} />
         <Figure label="Clients borrowing" value={borrowers} />
+        {/* The API adds these up, using the same rates */}
         <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
           Shown in dollars, using $1 = UGX 3,500 and €1 = $1.20.
         </Typography>
@@ -113,19 +104,18 @@ function LoanLine({ loan, detail, children }) {
   );
 }
 
-function LateRepayments({ loans }) {
-  const late = getLateLoans(loans);
-  if (late.length === 0) return null;
+function LateRepayments({ loans, amounts }) {
+  if (loans.length === 0) return null;
   return (
     <Section title="Late repayments">
       <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" } }}>
         <Box component="dl" sx={{ m: 0 }}>
-          {summariseLate(loans).map(({ label, amount }) => (
-            <Figure key={label} label={label} value={formatMoney(amount)} />
+          {amounts.map(({ from, to, amount }) => (
+            <Figure key={from} label={lateRangeLabel(from, to)} value={formatMoney(amount)} />
           ))}
         </Box>
         <Stack spacing={2}>
-          {late.map(loan => (
+          {loans.map(loan => (
             <LoanLine key={loan.loanId} loan={loan} detail={loan.amountLate}>
               <DueDate loan={loan} />
             </LoanLine>
@@ -137,12 +127,11 @@ function LateRepayments({ loans }) {
 }
 
 function UpcomingInterest({ loans }) {
-  const upcoming = getNextInterest(loans);
   return (
     <Section title="Next interest">
-      {upcoming.length === 0 && <Typography color="text.secondary">No open loans are earning interest.</Typography>}
+      {loans.length === 0 && <Typography color="text.secondary">No open loans are earning interest.</Typography>}
       <Stack spacing={2}>
-        {upcoming.map(loan => (
+        {loans.map(loan => (
           <LoanLine key={loan.loanId} loan={loan} detail={`${nextInterest(loan)} at ${loan.rate}`}>
             <InterestPill loan={loan} />
           </LoanLine>
@@ -152,8 +141,7 @@ function UpcomingInterest({ loans }) {
   );
 }
 
-function TopClients({ loans }) {
-  const clients = getMostValuedCustomers(loans);
+function TopClients({ clients }) {
   const highest = clients[0]?.amount;
   return (
     <Section title="Clients who earn you the most">
@@ -175,8 +163,8 @@ function TopClients({ loans }) {
   );
 }
 
-function CurrencyShares({ loans }) {
-  const shares = calculatePopularCurrency(loans);
+function CurrencyShares({ lent }) {
+  const shares = getCurrencyShares(lent);
   return (
     <Section title="Money lent by currency">
       <Box sx={{ display: "flex", borderRadius: 1, overflow: "hidden", mb: 2 }}>
@@ -195,11 +183,11 @@ function CurrencyShares({ loans }) {
   );
 }
 
-function Dashboard({ loans }) {
+function Dashboard({ summary }) {
   return (
     <Stack spacing={3}>
-      <Revenue loans={loans} />
-      <LateRepayments loans={loans} />
+      <Revenue summary={summary} />
+      <LateRepayments loans={summary.lateLoans} amounts={summary.lateAmounts} />
       <Box
         sx={{
           display: "grid",
@@ -208,9 +196,9 @@ function Dashboard({ loans }) {
           gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(3, minmax(0, 1fr))" }
         }}
       >
-        <UpcomingInterest loans={loans} />
-        <TopClients loans={loans} />
-        <CurrencyShares loans={loans} />
+        <UpcomingInterest loans={summary.nextInterest} />
+        <TopClients clients={summary.topClients} />
+        <CurrencyShares lent={summary.lent} />
       </Box>
     </Stack>
   );

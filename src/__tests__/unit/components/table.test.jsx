@@ -95,8 +95,9 @@ test("searches from the first page, once typing stops", async () => {
 
 describe("filters", () => {
   const filters = [{ name: "size", label: "Size", options: [{ value: "big", label: "Big shops" }] }];
-  const choose = option => {
-    fireEvent.mouseDown(screen.getByLabelText("Size"));
+  // The filter can't be reached until a menu that was open has closed
+  const choose = async option => {
+    fireEvent.mouseDown(await screen.findByRole("combobox", { name: /^Size/ }));
     fireEvent.click(screen.getByRole("option", { name: option }));
   };
 
@@ -106,10 +107,10 @@ describe("filters", () => {
     await screen.findByText("Acme");
     fireEvent.click(screen.getByLabelText("Go to next page"));
     await screen.findByText("Shop 11");
-    choose("Big shops");
+    await choose("Big shops");
     expect(await screen.findByText("Acme")).toBeInTheDocument();
     expect(get).toHaveBeenLastCalledWith("shops", { params: { page: 1, limit: 10, search: "", size: "big" } });
-    choose("All");
+    await choose("All");
     await waitFor(() => expect(get).toHaveBeenLastCalledWith("shops", { params: { page: 1, limit: 10, search: "" } }));
   });
 
@@ -119,9 +120,9 @@ describe("filters", () => {
     }));
     render(<List filters={filters} />);
     await screen.findByText("Acme");
-    choose("Big shops");
+    await choose("Big shops");
     expect(await screen.findByText("Nothing matches these filters")).toBeInTheDocument();
-    choose("All");
+    await choose("All");
     expect(await screen.findByText("Acme")).toBeInTheDocument();
   });
 });
