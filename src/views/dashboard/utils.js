@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { convertToDollars, currencyOf } from "../../utils/money";
-import { daysToInterest, isOpen, principalOf } from "../../utils/loans";
+import { borrowerOf, daysToInterest, isOpen, principalOf } from "../../utils/loans";
 
 const MONTHS_SHOWN = 12;
 const TOP_CUSTOMERS = 5;
@@ -9,15 +9,14 @@ const sum = values => values.reduce((total, value) => total + value, 0);
 
 export const getMostValuedCustomers = loans => {
   const revenue = {};
-  loans.forEach(({ client, interestAmount }) => {
-    const amount = convertToDollars(interestAmount);
-    if (amount > 0) revenue[client] = (revenue[client] ?? 0) + amount;
+  loans.forEach(loan => {
+    const amount = convertToDollars(loan.interestAmount);
+    const id = borrowerOf(loan);
+    if (amount > 0) revenue[id] = { id, client: loan.client, amount: (revenue[id]?.amount ?? 0) + amount };
   });
-  return Object.fromEntries(
-    Object.entries(revenue)
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, TOP_CUSTOMERS)
-  );
+  return Object.values(revenue)
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, TOP_CUSTOMERS);
 };
 
 export const calculatePopularCurrency = loans => {
@@ -66,7 +65,7 @@ export const summariseLoans = loans => {
     principal: sum(open.map(loan => convertToDollars(principalOf(loan)))),
     interest: sum(loans.map(({ interestAmount }) => convertToDollars(interestAmount))),
     openLoans: open.length,
-    borrowers: new Set(open.map(({ client }) => client)).size
+    borrowers: new Set(open.map(borrowerOf)).size
   };
 };
 

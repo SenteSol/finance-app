@@ -119,14 +119,14 @@ function UpcomingInterest({ loans }) {
 }
 
 function TopClients({ loans }) {
-  const clients = Object.entries(getMostValuedCustomers(loans));
-  const highest = clients[0]?.[1];
+  const clients = getMostValuedCustomers(loans);
+  const highest = clients[0]?.amount;
   return (
     <Section title="Clients who earn you the most">
       {clients.length === 0 && <Typography color="text.secondary">No interest earned yet.</Typography>}
       <Stack spacing={2}>
-        {clients.map(([client, amount]) => (
-          <Box key={client}>
+        {clients.map(({ id, client, amount }) => (
+          <Box key={id}>
             <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2, mb: 0.75 }}>
               <Typography noWrap>{client}</Typography>
               <Typography sx={{ fontWeight: 600 }}>{formatMoney(amount)}</Typography>

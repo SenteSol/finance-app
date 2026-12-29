@@ -136,13 +136,13 @@ const loans = [
   }
 ];
 test("Get most valued customers", () => {
-  expect(getMostValuedCustomers(loans)).toStrictEqual({
-    "Africa Power and Equipment": 1500,
-    "Africa power and equipment LTD": 1900,
-    "Ivan Nowamukama": 2468.5714285714284,
-    "Test User": 4571.428571428572,
-    "Xenic Mark": 19584
-  });
+  expect(getMostValuedCustomers(loans)).toStrictEqual([
+    { id: "Xenic Mark", client: "Xenic Mark", amount: 19584 },
+    { id: "Test User", client: "Test User", amount: 4571.428571428572 },
+    { id: "Ivan Nowamukama", client: "Ivan Nowamukama", amount: 2468.5714285714284 },
+    { id: "Africa power and equipment LTD", client: "Africa power and equipment LTD", amount: 1900 },
+    { id: "Africa Power and Equipment", client: "Africa Power and Equipment", amount: 1500 }
+  ]);
 });
 
 test("Calculate currency Popularity", () => {
@@ -155,15 +155,26 @@ test("Calculate currency Popularity", () => {
 
 test("Keeps clients apart when one of them has several loans", () => {
   const loan = (client, interestAmount) => ({ client, interestAmount });
-  expect(getMostValuedCustomers([loan("A", "$10.00"), loan("B", "$20.00"), loan("A", "$5.50")])).toStrictEqual({
-    B: 20,
-    A: 15.5
-  });
+  expect(getMostValuedCustomers([loan("A", "$10.00"), loan("B", "$20.00"), loan("A", "$5.50")])).toStrictEqual([
+    { id: "B", client: "B", amount: 20 },
+    { id: "A", client: "A", amount: 15.5 }
+  ]);
+});
+
+test("Keeps clients who share a name apart", () => {
+  const twins = [
+    { clientId: "1", client: "Twin", interestAmount: "$10.00" },
+    { clientId: "2", client: "Twin", interestAmount: "$20.00" }
+  ];
+  expect(getMostValuedCustomers(twins).map(({ id, amount }) => [id, amount])).toStrictEqual([
+    ["2", 20],
+    ["1", 10]
+  ]);
 });
 
 test("Shows only the five most valued customers", () => {
   const many = [1, 2, 3, 4, 5, 6].map(n => ({ client: `Client ${n}`, interestAmount: `$${n}.00` }));
-  expect(Object.keys(getMostValuedCustomers(many))).toStrictEqual([
+  expect(getMostValuedCustomers(many).map(({ client }) => client)).toStrictEqual([
     "Client 6",
     "Client 5",
     "Client 4",
