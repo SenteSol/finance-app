@@ -42,7 +42,7 @@ const donut = currency => ({
   series: [
     {
       type: "pie",
-      name: "Browser share",
+      name: "Currency share",
       innerSize: "50%",
       data: currency
     }

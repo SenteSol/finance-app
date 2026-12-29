@@ -1,66 +1,24 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useHistory } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
-import { Formik } from "formik";
-import * as Yup from "yup";
 import ContentUI from "../../../components/content-ui";
-import AddClient from "./add-client";
+import ErrorMessage from "../../../components/error-message";
+import ClientForm from "../client-form";
 import { addClient } from "../../../redux/actions/clients/actions/client.actions";
 
-import {
-  ADDRESS_REQUIRED,
-  CITY_REQUIRED,
-  COUNTRY_REQUIRED,
-  CLIENT_EMAIL_REQUIRED,
-  CLIENT_NUMBER_REQUIRED,
-  CLIENT_NAME_REQUIRED
-} from "../../../constants/views/clients";
-
-const AddClientsView = props => {
+const AddClientsView = () => {
   const history = useHistory();
   const dispatch = useDispatch();
+  const error = useSelector(state => state.clients.error);
 
-  const clientError = useSelector(state => state?.clients.error);
-  useEffect(() => {
-    if (clientError?.message) {
-      console.warn(clientError.message);
-    }
-  }, [clientError]);
-  const defaultValues = {
-    clientName: "",
-    address: "",
-    city: "",
-    country: "",
-    clientContactEmail: "",
-    clientContactNumber: ""
-  };
-
-  const yupObject = Yup.object({
-    clientName: Yup.string().required(CLIENT_NAME_REQUIRED),
-    address: Yup.string().required(ADDRESS_REQUIRED),
-    city: Yup.string().required(CITY_REQUIRED),
-    country: Yup.string().required(COUNTRY_REQUIRED),
-    clientContactEmail: Yup.string().required(CLIENT_EMAIL_REQUIRED),
-    clientContactNumber: Yup.string().required(CLIENT_NUMBER_REQUIRED)
-  });
-
-  const handleSubmit = async (values, onSubmitProps) => {
-    const { clientName, address, city, country, clientContactEmail, clientContactNumber } = values;
-
-    const jsonData = { clientName, address, city, country, clientContactEmail, clientContactNumber };
-    await dispatch(addClient(jsonData));
-    onSubmitProps.resetForm();
-  };
-
-  const closePage = () => {
-    history.push("/clients");
+  const handleSubmit = async (values, { resetForm }) => {
+    if (await dispatch(addClient(values))) resetForm();
   };
 
   return (
-    <ContentUI props={props}>
-      <Formik initialValues={defaultValues} validationSchema={yupObject} onSubmit={handleSubmit}>
-        {formik => <AddClient formik={formik} onClick={closePage} />}
-      </Formik>
+    <ContentUI>
+      <ErrorMessage error={error} />
+      <ClientForm onSubmit={handleSubmit} onClose={() => history.push("/clients")} />
     </ContentUI>
   );
 };

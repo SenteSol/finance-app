@@ -15,8 +15,7 @@ export const section = "Loan";
 export const pathname = "/loans/add-loan/";
 
 export const CLIENT_REQUIRED = "Client required";
-export const AMOUNT_REQUIRED = "Amount required";
-export const RATE_REQUIRED = "City required";
+export const AMOUNT_REQUIRED = "Enter an amount greater than zero";
+export const RATE_REQUIRED = "Enter a rate, for example 5";
 export const DATE_DISBURSED_REQUIRED = "Date required";
-
-export const CURRENCIES = ["UGX", "USD", "EUR"];
+export const CURRENCY_REQUIRED = "Currency required";

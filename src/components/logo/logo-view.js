@@ -1,5 +1,4 @@
 import React from "react";
-import "./logo.styles.css";
 import { useStyles } from "./logoStyles";
 
 const Logo = props => {

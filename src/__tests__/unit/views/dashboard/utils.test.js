@@ -1,4 +1,9 @@
-import { getMostValuedCustomers, calculatePopularCurrency } from "../../../../views/dashboard/utils";
+import dayjs from "dayjs";
+import {
+  getMostValuedCustomers,
+  calculatePopularCurrency,
+  calculateRevenuePerMonth
+} from "../../../../views/dashboard/utils";
 
 const loans = [
   {
@@ -131,7 +136,7 @@ const loans = [
   }
 ];
 test("Get most valued customers", () => {
-  expect(getMostValuedCustomers(loans, 4300, 3500)).toStrictEqual({
+  expect(getMostValuedCustomers(loans)).toStrictEqual({
     "Africa Power and Equipment": 1500,
     "Africa power and equipment LTD": 1900,
     "Ivan Nowamukama": 2468.5714285714284,
@@ -148,7 +153,51 @@ test("Calculate currency Popularity", () => {
   ]);
 });
 
-// test("Calculate Monthly Revenue", () => {
-//   const expected = [1631, 1631, 2042, 2042, 2042, 2042, 2042, 2192, 1631, 1631, 1631, 1631];
-//   expect(calculateRevenuePerMonth(loans, 4300, 3500)).toEqual(expect.arrayContaining(expected));
-// });
+test("Keeps clients apart when one of them has several loans", () => {
+  const loan = (client, interestAmount) => ({ client, interestAmount });
+  expect(getMostValuedCustomers([loan("A", "$10.00"), loan("B", "$20.00"), loan("A", "$5.50")])).toStrictEqual({
+    B: 20,
+    A: 15.5
+  });
+});
+
+test("Shows only the five most valued customers", () => {
+  const many = [1, 2, 3, 4, 5, 6].map(n => ({ client: `Client ${n}`, interestAmount: `$${n}.00` }));
+  expect(Object.keys(getMostValuedCustomers(many))).toStrictEqual([
+    "Client 6",
+    "Client 5",
+    "Client 4",
+    "Client 3",
+    "Client 2"
+  ]);
+});
+
+test("Currency popularity is zero without loans", () => {
+  expect(calculatePopularCurrency([])).toStrictEqual([
+    ["USD", 0],
+    ["UGX", 0],
+    ["EUR", 0]
+  ]);
+});
+
+describe("Monthly revenue", () => {
+  const loan = (monthsAgo, months, interestAmount) => ({
+    rate: "5%",
+    months,
+    interestAmount,
+    dateDisbursed: dayjs().subtract(monthsAgo, "month").format("YYYY-MM-DD")
+  });
+
+  test("spreads interest over the months it was earned in", () => {
+    expect(calculateRevenuePerMonth([loan(3, 3, "$300.00")])).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100]);
+  });
+
+  test("adds loans together and covers at most the past year", () => {
+    const revenue = calculateRevenuePerMonth([loan(24, 24, "$2,400.00"), loan(1, 1, "$50.00")]);
+    expect(revenue).toEqual([...Array(11).fill(100), 150]);
+  });
+
+  test("ignores loans that have not completed a month", () => {
+    expect(calculateRevenuePerMonth([loan(0, 0, "$0.00")])).toEqual(Array(12).fill(0));
+  });
+});

@@ -5,11 +5,11 @@
 
 - Clone the repository from your terminal with command: `git clone https://github.com/SenteSol/finance-app`
 
-- Make sure that you have `npm` or `yarn` installed
+- Use Node 18 (`nvm use`) with `npm` or `yarn`
 
-- run either `yarn` or `npm intsall` to install all dependencies
+- run either `yarn` or `npm install --force` to install all dependencies
 
-- Add the required `env` variables
+- Copy `.env.example` to `.env` and point it at a running [finance-api](https://github.com/SenteSol/finance-api)
 
 - Run `yarn start` or `npm start` depending on your installation
 

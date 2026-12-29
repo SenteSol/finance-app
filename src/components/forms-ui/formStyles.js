@@ -1,5 +1,14 @@
 import { makeStyles } from "@material-ui/core/styles";
 
+const button = background => ({
+  background,
+  color: "#fff",
+  "&:hover": {
+    backgroundColor: background,
+    color: "#fff"
+  }
+});
+
 export const useStyles = makeStyles(() => ({
   form: {
     padding: "80px 100px",
@@ -10,20 +19,9 @@ export const useStyles = makeStyles(() => ({
   grid: {
     marginTop: "10px"
   },
-  save: {
-    background: "#32b8cb",
-    color: "#fff",
-    "&:hover": {
-      backgroundColor: "#32b8cb",
-      color: "#fff"
-    }
+  datePicker: {
+    width: "100%"
   },
-  close: {
-    background: "#B7BCBC",
-    color: "#fff",
-    "&:hover": {
-      backgroundColor: "#B7BCBC",
-      color: "#fff"
-    }
-  }
+  save: button("#32b8cb"),
+  close: button("#B7BCBC")
 }));

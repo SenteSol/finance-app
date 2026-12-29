@@ -37,33 +37,29 @@ import { logoutUser } from "../../redux/actions/auth/actions/auth.actions";
 import { COLORS } from "../../styles/theme";
 
 const ContentUI = ({ children }) => {
-  const [user, setUser] = useState("");
   const [miniScreen, setMiniScreen] = useState(true);
   const classes = useStyles();
   const classesBase = useStylesBase();
   const theme = useTheme();
-  const [open, setOpen] = React.useState(true);
+  const [open, setOpen] = useState(true);
   const screenSize = window.matchMedia("(max-width: 998px)");
   const history = useHistory();
   const dispatch = useDispatch();
 
   const authState = useSelector(state => state?.authentication);
+
   useEffect(() => {
-    if (screenSize.matches) {
-      setOpen(false);
-    }
-    screenSize.addEventListener("change", e => {
-      if (e.matches) {
-        setOpen(false);
-      } else {
-        setOpen(true);
-      }
-    });
+    const updateDrawer = ({ matches }) => setOpen(!matches);
+    updateDrawer(screenSize);
+    screenSize.addEventListener("change", updateDrawer);
+    return () => screenSize.removeEventListener("change", updateDrawer);
+  }, []);
+
+  useEffect(() => {
     if (!authState?.isAuthenticated) {
       history.push("/");
     }
-    setUser(username(authState));
-  }, [authState, user]);
+  }, [authState]);
 
   const handleDrawerOpen = () => {
     setOpen(true);
@@ -137,7 +133,7 @@ const ContentUI = ({ children }) => {
                 <Logo />
                 <span className={classesBase.avatar}>
                   <AccountCircleIcon />
-                  <span className={classesBase.user}>{user}</span>
+                  <span className={classesBase.user}>{username(authState)}</span>
                 </span>
               </span>
             </Toolbar>

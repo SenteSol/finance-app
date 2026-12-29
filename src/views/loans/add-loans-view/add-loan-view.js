@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useHistory } from "react-router";
 import { useSelector, useDispatch } from "react-redux";
 import { Formik } from "formik";
 import dayjs from "dayjs";
 import * as Yup from "yup";
 import ContentUI from "../../../components/content-ui";
+import ErrorMessage from "../../../components/error-message";
 import AddLoan from "./add-loan";
 import {
   CLIENT_REQUIRED,
+  CURRENCY_REQUIRED,
   AMOUNT_REQUIRED,
   RATE_REQUIRED,
   DATE_DISBURSED_REQUIRED
@@ -15,80 +17,37 @@ import {
 import { addLoan } from "../../../redux/actions/loans/actions/loan.actions";
 import { getClients } from "../../../redux/actions/clients/actions/client.actions";
 
-const AddLoanView = props => {
+const validationSchema = Yup.object({
+  client: Yup.string().required(CLIENT_REQUIRED),
+  amount: Yup.number().typeError(AMOUNT_REQUIRED).positive(AMOUNT_REQUIRED).required(AMOUNT_REQUIRED),
+  rate: Yup.number().typeError(RATE_REQUIRED).min(0, RATE_REQUIRED).required(RATE_REQUIRED),
+  currency: Yup.string().required(CURRENCY_REQUIRED),
+  dateDisbursed: Yup.date().typeError(DATE_DISBURSED_REQUIRED).required(DATE_DISBURSED_REQUIRED),
+  comment: Yup.string()
+});
+
+const AddLoanView = () => {
   const history = useHistory();
   const dispatch = useDispatch();
-  const [selectedDate, setSelectedDate] = useState(Date.now());
-  const [clientValues, setClientValues] = useState({
-    clientName: "",
-    currency: ""
-  });
+  const error = useSelector(state => state.loans.error);
+  const clients = useSelector(state => state.clients.clients);
 
-  const loanError = useSelector(state => state?.loans.error);
-  const loans = useSelector(state => state?.clients.clients);
   useEffect(() => {
-    if (loanError?.message) {
-      console.warn(loanError.message);
-    }
     dispatch(getClients());
   }, []);
 
-  const defaultValues = {
-    client: clientValues.clientName,
-    amount: "",
-    rate: "",
-    comment: "",
-    date: "",
-    selectedDate,
-    currency: clientValues.currency
-  };
+  const initialValues = { client: "", amount: "", rate: "", currency: "", comment: "", dateDisbursed: new Date() };
 
-  const handleDateChange = date => {
-    setSelectedDate(date);
-  };
-
-  const yupObject = Yup.object({
-    client: Yup.string().min(3).required(CLIENT_REQUIRED),
-    amount: Yup.string().required(AMOUNT_REQUIRED),
-    rate: Yup.string().required(RATE_REQUIRED),
-    selectedDate: Yup.string().required(DATE_DISBURSED_REQUIRED),
-    comment: Yup.string()
-  });
-
-  const handleChange = e => {
-    const { value } = e.target;
-    setClientValues({
-      ...clientValues,
-      [e.target.name]: value
-    });
-  };
-
-  const handleSubmit = async (values, onSubmitProps) => {
-    const { client, amount, rate, comment, currency } = values;
-    const dateDisbursed = dayjs(selectedDate).format("YYYY-MM-DD");
-
-    const jsonData = { client, amount, rate, comment, dateDisbursed, currency };
-    await dispatch(addLoan(jsonData));
-    onSubmitProps.resetForm();
-  };
-
-  const closePage = () => {
-    history.push("/loans");
+  const handleSubmit = async (values, { resetForm }) => {
+    const dateDisbursed = dayjs(values.dateDisbursed).format("YYYY-MM-DD");
+    if (await dispatch(addLoan({ ...values, dateDisbursed }))) resetForm();
   };
 
   return (
-    <ContentUI props={props}>
-      <Formik enableReinitialize initialValues={defaultValues} validationSchema={yupObject} onSubmit={handleSubmit}>
-        {formik => (
-          <AddLoan
-            formik={formik}
-            onClick={closePage}
-            handleDateChange={handleDateChange}
-            clients={loans}
-            handleSelectChange={handleChange}
-            clientValues={clientValues}
-          />
-        )}
+    <ContentUI>
+      <ErrorMessage error={error} />
+      <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
+        <AddLoan clientNames={clients.map(({ clientName }) => clientName)} onClose={() => history.push("/loans")} />
       </Formik>
     </ContentUI>
   );

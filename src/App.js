@@ -4,11 +4,14 @@ import { Provider } from "react-redux";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "./styles/theme";
 import store from "./redux/combineStore";
-import Authentication from "./views/auth";
+import Authentication from "./pages/auth";
+import { restoreSession } from "./utils/session";
 import Dashboard from "./pages/dashboard";
 import Loans from "./pages/loans";
 import Payments from "./pages/payments";
 import Clients from "./pages/clients";
+
+restoreSession();
 
 function App() {
   return (

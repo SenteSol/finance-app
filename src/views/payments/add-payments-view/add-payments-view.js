@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { useHistory } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -9,73 +9,37 @@ import ArrowBackIcon from "@material-ui/icons/ArrowBack";
 import dayjs from "dayjs";
 import AddPayments from "./add-payments";
 import ContentUI from "../../../components/content-ui";
-import { useStyles } from "./addPaymentsStyles";
-
+import ErrorMessage from "../../../components/error-message";
+import { useStyles as useButtonStyles } from "../../../components/addButton/addButtonStyles";
+import { useStyles } from "../get-payments-view/paymentStyles";
 import { AMOUNT_REQUIRED, CURRENCY_REQUIRED, DATE_PAID_REQUIRED } from "../../../constants/views/payments";
 import { addPayment } from "../../../redux/actions/payments/actions/payments.actions";
 
-const AddPaymentsView = props => {
-  const {
-    match: {
-      params: { id }
-    }
-  } = props;
+const validationSchema = Yup.object({
+  amount: Yup.number().typeError(AMOUNT_REQUIRED).positive(AMOUNT_REQUIRED).required(AMOUNT_REQUIRED),
+  comment: Yup.string(),
+  datePaid: Yup.date().typeError(DATE_PAID_REQUIRED).required(DATE_PAID_REQUIRED),
+  currency: Yup.string().required(CURRENCY_REQUIRED)
+});
+
+const AddPaymentsView = ({ match }) => {
+  const { id } = match.params;
   const history = useHistory();
   const dispatch = useDispatch();
-  const [selectedDate, setSelectedDate] = useState(Date.now());
-  const [paymentValues, setPaymentValues] = useState({
-    currency: ""
-  });
   const classes = useStyles();
+  const buttonClasses = useButtonStyles();
+  const error = useSelector(state => state.payments.error);
+  const loanPath = `/payments/${id}`;
 
-  const paymentError = useSelector(state => state?.payments.error);
-  useEffect(() => {
-    if (paymentError?.message) {
-      console.warn(paymentError.message);
-    }
-  }, [paymentError]);
+  const initialValues = { amount: "", comment: "", currency: "", datePaid: new Date() };
 
-  const defaultValues = {
-    amount: 0,
-    comment: "",
-    datePaid: selectedDate,
-    currency: paymentValues.currency
-  };
-
-  const yupObject = Yup.object({
-    amount: Yup.string().required(AMOUNT_REQUIRED),
-    comment: Yup.string(),
-    datePaid: Yup.string().required(DATE_PAID_REQUIRED),
-    currency: Yup.string().required(CURRENCY_REQUIRED)
-  });
-
-  const handleDateChange = date => {
-    setSelectedDate(date);
-  };
-
-  const handleChange = e => {
-    const { value } = e.target;
-    setPaymentValues({
-      ...paymentValues,
-      [e.target.name]: value
-    });
-  };
-
-  const handleSubmit = async (values, onSubmitProps) => {
-    const { amount, comment, datePaid, currency } = values;
-    const currentDate = dayjs(datePaid).format("YYYY-MM-DD");
-
-    const jsonData = { amount, comment, datePaid: currentDate, currency };
-    await dispatch(addPayment(jsonData, id));
-    onSubmitProps.resetForm();
-  };
-
-  const closePage = () => {
-    history.push(`/payments/${id}`);
+  const handleSubmit = async (values, { resetForm }) => {
+    const datePaid = dayjs(values.datePaid).format("YYYY-MM-DD");
+    if (await dispatch(addPayment({ ...values, datePaid }, id))) resetForm();
   };
 
   return (
-    <ContentUI props={props}>
+    <ContentUI>
       <Grid
         container
         direction="row"
@@ -85,25 +49,17 @@ const AddPaymentsView = props => {
         spacing={3}
         className={classes.clientGrid}
       >
-        <span className={classes.addButtonComponent}>
-          <Link to={{ pathname: `/payments/${id}` }} className={classes.link}>
-            <Button variant="contained" className={classes.addButton}>
-              <ArrowBackIcon className={classes.addIcon} />
+        <span className={buttonClasses.addButtonComponent}>
+          <Link to={loanPath} className={buttonClasses.link}>
+            <Button variant="contained" className={buttonClasses.addButton}>
+              <ArrowBackIcon className={buttonClasses.addIcon} />
               <strong>Go Back</strong>
             </Button>
           </Link>
         </span>
-        <Formik enableReinitialize initialValues={defaultValues} validationSchema={yupObject} onSubmit={handleSubmit}>
-          {formik => (
-            <AddPayments
-              pageId={id}
-              formik={formik}
-              onClick={closePage}
-              handleDateChange={handleDateChange}
-              handleSelectChange={handleChange}
-              paymentValues={paymentValues}
-            />
-          )}
+        <ErrorMessage error={error} />
+        <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
+          <AddPayments onClose={() => history.push(loanPath)} />
         </Formik>
       </Grid>
     </ContentUI>

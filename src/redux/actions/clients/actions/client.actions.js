@@ -1,4 +1,5 @@
 import { instance } from "../../../../config/client";
+import { request } from "../../request";
 import {
   getClientsAction,
   clientActionFailed,
@@ -8,53 +9,25 @@ import {
   editClientAction
 } from "./client.types";
 
-export const getClients = () => dispatch => {
-  instance
-    .get("client/manager/email")
-    .then(res => {
-      dispatch(getClientsAction(res.data));
-    })
-    .catch(err => {
-      dispatch(clientActionFailed(err.response.data));
-    });
-};
+export const getClients = () =>
+  request(() => instance.get("client/manager/email"), getClientsAction, clientActionFailed);
 
-export const getClient = clientId => dispatch => {
-  instance
-    .get(`client/${clientId}`)
-    .then(res => {
-      dispatch(getAClientAction(res.data));
-    })
-    .catch(err => {
-      dispatch(clientActionFailed(err.response.data));
-    });
-};
+export const getClient = clientId =>
+  request(() => instance.get(`client/${clientId}`), getAClientAction, clientActionFailed);
 
-export const addClient = clientData => dispatch => {
-  instance
-    .post("client", clientData)
-    .then(res => {
-      dispatch(addClientAction(res.data));
-    })
-    .catch(err => {
-      dispatch(clientActionFailed(err.response.data));
-    });
-};
+export const addClient = clientData =>
+  request(() => instance.post("client", clientData), addClientAction, clientActionFailed);
 
-export const editClient = (jsonData, clientId) => dispatch => {
-  instance
-    .put(`client/${clientId}`, jsonData)
-    .then(() => dispatch(editClientAction()))
-    .catch(err => {
-      dispatch(clientActionFailed(err.response.data));
-    });
-};
+export const editClient = (clientData, clientId) =>
+  request(
+    () => instance.put(`client/${clientId}`, clientData),
+    ({ checkExistingClient }) => editClientAction(checkExistingClient),
+    clientActionFailed
+  );
 
-export const deleteClient = clientId => dispatch => {
-  instance
-    .delete(`client/${clientId}`)
-    .then(() => dispatch(deleteClientAction()))
-    .catch(err => {
-      dispatch(clientActionFailed(err.response.data));
-    });
-};
+export const deleteClient = clientId =>
+  request(
+    () => instance.delete(`client/${clientId}`),
+    () => deleteClientAction(),
+    clientActionFailed
+  );
