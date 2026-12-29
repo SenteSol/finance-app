@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Box, Drawer, IconButton, LinearProgress, Typography, useMediaQuery } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import Logo from "../logo";
 import ErrorMessage from "../error-message";
 import Sidebar from "./sidebar";
+import { clearErrorsAction } from "../../redux/actions/errors";
 import { COLORS } from "../../styles/theme";
 
 const SIDEBAR_WIDTH = 232;
@@ -14,6 +15,7 @@ function ContentUI({ title, subtitle, action, error, loading, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const isSmall = useMediaQuery(theme => theme.breakpoints.down("md"));
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const authState = useSelector(state => state?.authentication);
 
   useEffect(() => {
@@ -21,6 +23,11 @@ function ContentUI({ title, subtitle, action, error, loading, children }) {
       navigate("/");
     }
   }, [authState]);
+
+  // Errors belong to the page they happened on
+  useEffect(() => {
+    dispatch(clearErrorsAction());
+  }, []);
 
   const closeMenu = () => setMenuOpen(false);
 

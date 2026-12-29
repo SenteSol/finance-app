@@ -1,14 +1,14 @@
-import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import ContentUI from "../../../components/content-ui";
 import ConfirmDelete from "../../../components/confirm-delete";
 import EmptyState from "../../../components/empty-state";
 import LinkButton from "../../../components/link-button";
 import TableList from "../../../components/table";
-import { deletePayment, getPayments } from "../../../redux/actions/payments/actions/payments.actions";
+import { getLoan } from "../../../redux/actions/loans/actions/loan.actions";
 import { columns } from "../../../constants/views/payments";
 import { currencyOf, formatPayment } from "../../../utils/money";
+import { usePagedList } from "../../../utils/use-paged-list";
 import { useLoan } from "../use-loan";
 
 const toRow = (payment, onDelete) => {
@@ -33,20 +33,19 @@ function GetPaymentsView() {
   const { id } = useParams();
   const dispatch = useDispatch();
   const loan = useLoan(id);
-  const { payments, error, loading } = useSelector(state => state.payments);
+  const list = usePagedList(`payment/loans/${id}`);
 
-  useEffect(() => {
-    dispatch(getPayments(id));
-  }, [id]);
-
-  const handleDelete = paymentId => dispatch(deletePayment(paymentId, id));
+  // Deleting a payment also changes what is owed
+  const handleDelete = async paymentId => {
+    if (await list.remove(`payment/${paymentId}`)) dispatch(getLoan(id));
+  };
 
   return (
     <ContentUI
       title={loan ? `Payments from ${loan.client}` : "Payments"}
       subtitle={loan && `${loan.totalOwed} still owed of ${loan.amount} lent`}
-      error={error}
-      loading={loading}
+      error={list.error}
+      loading={list.loading}
       action={
         <>
           <LinkButton to="/loans" variant="text" color="inherit">
@@ -58,8 +57,8 @@ function GetPaymentsView() {
     >
       <TableList
         columns={columns}
-        rows={payments.map(payment => toRow(payment, handleDelete))}
-        loading={loading}
+        list={list}
+        toRow={payment => toRow(payment, handleDelete)}
         empty={<EmptyState title="No payments yet">Record a payment when this client pays you back.</EmptyState>}
       />
     </ContentUI>

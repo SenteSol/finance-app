@@ -4,7 +4,6 @@ import { client } from "../../../__fixtures__/client";
 import {
   successfulClientEvent,
   successfulClientsEvent,
-  deleteClientEvent,
   failedClientEvent
 } from "../../../__fixtures__/events/clientEvents";
 
@@ -31,13 +30,6 @@ describe("events reducer", () => {
       payload: client
     };
     expect(clientReducer(initialState, action)).toEqual(successfulClientEvent);
-  });
-
-  it("Should handle DELETE_A_CLIENT", () => {
-    const action = {
-      type: clientActionTypes.DELETE_A_CLIENT
-    };
-    expect(clientReducer(initialState, action)).toEqual(deleteClientEvent);
   });
 
   it("Should handle FAILED_CLIENT_ERROR", () => {

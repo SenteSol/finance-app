@@ -5,7 +5,6 @@ export const initialState = {
   clients: [],
   client: {},
   error: "",
-  delete: false,
   loading: false
 };
 
@@ -19,8 +18,7 @@ const clientReducer = (state = initialState, action) => {
         clients: action.payload,
         client: {},
         error: {},
-        loading: false,
-        delete: false
+        loading: false
       };
 
     case clientActionTypes.GET_CLIENT:
@@ -29,8 +27,7 @@ const clientReducer = (state = initialState, action) => {
         clients: [],
         client: action.payload,
         error: {},
-        loading: false,
-        delete: false
+        loading: false
       };
     case clientActionTypes.ADD_A_CLIENT:
     case clientActionTypes.EDIT_A_CLIENT:
@@ -39,14 +36,7 @@ const clientReducer = (state = initialState, action) => {
         clients: [],
         client: action.payload,
         error: {},
-        loading: false,
-        delete: false
-      };
-    case clientActionTypes.DELETE_A_CLIENT:
-      return {
-        ...state,
-        loading: false,
-        delete: true
+        loading: false
       };
     case clientActionTypes.CLIENT_REQUEST_FAILED:
       return {
@@ -54,8 +44,7 @@ const clientReducer = (state = initialState, action) => {
         clients: [],
         client: {},
         error: action.payload,
-        loading: false,
-        delete: false
+        loading: false
       };
     default:
       return state;

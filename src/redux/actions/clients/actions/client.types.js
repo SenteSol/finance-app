@@ -3,7 +3,6 @@ export const clientActionTypes = {
   GET_CLIENT: "GET_CLIENT",
   ADD_A_CLIENT: "ADD_A_CLIENT",
   EDIT_A_CLIENT: "EDIT_A_CLIENT",
-  DELETE_A_CLIENT: "DELETE_A_CLIENT",
   CLIENT_REQUEST_FAILED: "CLIENT_REQUEST_FAILED"
 };
 
@@ -24,11 +23,6 @@ export const addClientAction = payload => ({
 
 export const editClientAction = payload => ({
   type: clientActionTypes.EDIT_A_CLIENT,
-  payload
-});
-
-export const deleteClientAction = payload => ({
-  type: clientActionTypes.DELETE_A_CLIENT,
   payload
 });
 
