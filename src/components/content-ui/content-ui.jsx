@@ -6,7 +6,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import Logo from "../logo";
 import ErrorMessage from "../error-message";
 import Sidebar from "./sidebar";
-import { clearErrorsAction } from "../../redux/actions/errors";
+import { clearErrorsAction } from "../../redux/actions/errors/error.actions";
 import { COLORS } from "../../styles/theme";
 
 const SIDEBAR_WIDTH = 232;

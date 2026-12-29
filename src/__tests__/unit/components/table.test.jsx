@@ -13,7 +13,7 @@ const mockApi = (all = names) =>
     return { data: { items, total: matches.length } };
   });
 
-function List() {
+function List({ alwaysPaged }) {
   const list = usePagedList("shops");
   return (
     <>
@@ -25,6 +25,7 @@ function List() {
         toRow={({ name }) => ({ id: name, name })}
         searchLabel="Search shops"
         empty="No shops yet"
+        alwaysPaged={alwaysPaged}
       />
     </>
   );
@@ -50,6 +51,32 @@ test("shows placeholders while loading, then explains that there are no rows", a
   expect(screen.queryByText("No shops yet")).toBeNull();
   expect(await screen.findByText("No shops yet")).toBeInTheDocument();
   expect(screen.queryByLabelText("Search shops")).toBeNull();
+});
+
+test("shows the page controls on a short list only when asked to", async () => {
+  mockApi(["Acme"]);
+  const { unmount } = render(<List />);
+  await screen.findByText("Acme");
+  expect(screen.queryByText("1–1 of 1")).toBeNull();
+  unmount();
+  render(<List alwaysPaged />);
+  expect(await screen.findByText("1–1 of 1")).toBeInTheDocument();
+  expect(screen.getByLabelText("Go to next page")).toBeDisabled();
+});
+
+test("lets you choose how many rows to see", async () => {
+  const get = mockApi();
+  render(<List />);
+  await screen.findByText("Shop 10");
+  fireEvent.mouseDown(screen.getByRole("combobox"));
+  expect(screen.getAllByRole("option").map(({ textContent }) => textContent)).toEqual(["5", "10", "25", "50", "100"]);
+  fireEvent.click(screen.getByRole("option", { name: "5" }));
+  expect(await screen.findByText("1–5 of 12")).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText("Shop 6")).toBeNull());
+  expect(get).toHaveBeenLastCalledWith("shops", { params: { page: 1, limit: 5, search: "" } });
+  fireEvent.click(screen.getByLabelText("Go to next page"));
+  expect(await screen.findByText("Shop 6")).toBeInTheDocument();
+  expect(screen.getByText("6–10 of 12")).toBeInTheDocument();
 });
 
 test("searches from the first page, once typing stops", async () => {

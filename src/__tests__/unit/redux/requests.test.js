@@ -3,7 +3,7 @@ import { instance } from "../../../config/client";
 import { loginUserAction, logoutUserAction } from "../../../redux/actions/auth/actions/auth.types";
 import { getLoansAction } from "../../../redux/actions/loans/actions/loan.types";
 import { registerUser } from "../../../redux/actions/auth/actions/auth.actions";
-import { clearErrorsAction } from "../../../redux/actions/errors";
+import { clearErrorsAction } from "../../../redux/actions/errors/error.actions";
 import { getLoans } from "../../../redux/actions/loans/actions/loan.actions";
 import { addPayment } from "../../../redux/actions/payments/actions/payments.actions";
 import { editClient } from "../../../redux/actions/clients/actions/client.actions";

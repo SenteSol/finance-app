@@ -52,6 +52,7 @@ function GetLoansView() {
         list={list}
         toRow={toRow}
         searchLabel="Search loans"
+        alwaysPaged
         empty={<EmptyState title="No loans yet">Add a client first, then record what you lent them.</EmptyState>}
       />
     </ContentUI>

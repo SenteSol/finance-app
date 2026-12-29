@@ -16,6 +16,7 @@ test("lists clients and removes one once confirmed", async () => {
   );
   expect(screen.getByText("Add client")).toBeInTheDocument();
   expect(await screen.findByText("Plot 1, Kampala")).toBeInTheDocument();
+  expect(screen.getByLabelText("Go to next page")).toBeInTheDocument();
   expect(get).toHaveBeenCalledWith("client/manager/email", { params: { page: 1, limit: 10, search: "" } });
 
   fireEvent.click(screen.getByRole("button", { name: "Delete Acme" }));
