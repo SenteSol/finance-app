@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink, useHistory } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Box, List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
 import {
@@ -15,9 +15,9 @@ import { logoutUser } from "../../redux/actions/auth/actions/auth.actions";
 import { COLORS } from "../../styles/theme";
 
 const PAGES = [
-  { label: "Dashboard", path: "/dashboard", icon: <DashboardIcon /> },
-  { label: "Clients", path: "/clients", icon: <ClientsIcon /> },
-  { label: "Loans", path: "/loans", icon: <LoansIcon />, also: "/payments" }
+  { label: "Dashboard", paths: ["/dashboard"], icon: <DashboardIcon /> },
+  { label: "Clients", paths: ["/clients"], icon: <ClientsIcon /> },
+  { label: "Loans", paths: ["/loans", "/payments"], icon: <LoansIcon /> }
 ];
 
 const itemStyles = {
@@ -32,13 +32,15 @@ const itemStyles = {
 };
 
 function Sidebar({ onNavigate }) {
-  const history = useHistory();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isCurrent = paths => paths.some(path => pathname.startsWith(path));
   const dispatch = useDispatch();
   const authState = useSelector(state => state?.authentication);
 
   const handleLogout = () => {
     dispatch(logoutUser());
-    history.push("/");
+    navigate("/");
   };
 
   return (
@@ -49,12 +51,13 @@ function Sidebar({ onNavigate }) {
         <Logo />
       </Box>
       <List component="nav" aria-label="Main" disablePadding>
-        {PAGES.map(({ label, path, icon, also }) => (
+        {PAGES.map(({ label, paths, icon }) => (
           <ListItemButton
-            key={path}
-            component={NavLink}
-            to={path}
-            isActive={(match, { pathname }) => Boolean(match) || Boolean(also && pathname.startsWith(also))}
+            key={label}
+            component={Link}
+            to={paths[0]}
+            className={isCurrent(paths) ? "active" : undefined}
+            aria-current={isCurrent(paths) ? "page" : undefined}
             onClick={onNavigate}
             sx={itemStyles}
           >

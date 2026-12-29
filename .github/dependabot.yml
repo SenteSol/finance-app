@@ -9,20 +9,15 @@ updates:
       # Safe updates arrive together; major versions get a PR each
       minor-and-patch:
         update-types: [minor, patch]
+      react:
+        patterns: [react, react-dom, react-redux, redux, redux-thunk, '@testing-library/react']
     ignore:
-      # These move together, starting with React
-      - dependency-name: react
-        update-types: ['version-update:semver-major']
-      - dependency-name: react-dom
-        update-types: ['version-update:semver-major']
-      - dependency-name: react-redux
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@testing-library/react'
-        update-types: ['version-update:semver-major']
       - dependency-name: '@mui/*'
         update-types: ['version-update:semver-major']
-      # react-scripts 5 needs ESLint 8 and this version of its Jest plugin
+      # react-scripts 5 needs ESLint 8, and these are the last plugins for it
       - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: eslint-plugin-cypress
         update-types: ['version-update:semver-major']
       - dependency-name: eslint-plugin-jest
         update-types: ['version-update:semver-major']

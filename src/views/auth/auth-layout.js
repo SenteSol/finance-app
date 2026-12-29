@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Box, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
@@ -19,12 +19,12 @@ const glow = ({ palette }) => {
 };
 
 function AuthLayout({ title, message, children }) {
-  const history = useHistory();
+  const navigate = useNavigate();
   const authState = useSelector(state => state?.authentication);
 
   useEffect(() => {
     if (authState?.isAuthenticated) {
-      history.push("/dashboard");
+      navigate("/dashboard");
     }
   }, [authState]);
 

@@ -18,7 +18,7 @@ describe("Edit Client Tests", () => {
   test("Edit Clients page should render", async () => {
     const { getByText } = render(
       <RenderWithRouterMatch>
-        <EditClientView match={{ params: { id: "test" } }} />
+        <EditClientView />
       </RenderWithRouterMatch>
     );
     expect(getByText("Cancel")).toBeInTheDocument();

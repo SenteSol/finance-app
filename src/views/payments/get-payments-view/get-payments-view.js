@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import ContentUI from "../../../components/content-ui";
 import EmptyState from "../../../components/empty-state";
@@ -15,8 +16,8 @@ const toRow = payment => ({
   amountPaid: <strong>{formatPayment(payment.amountPaid, currencyOf(payment.amountPending))}</strong>
 });
 
-function GetPaymentsView({ match }) {
-  const { id } = match.params;
+function GetPaymentsView() {
+  const { id } = useParams();
   const dispatch = useDispatch();
   const loan = useLoan(id);
   const { payments, error, loading } = useSelector(state => state.payments);
