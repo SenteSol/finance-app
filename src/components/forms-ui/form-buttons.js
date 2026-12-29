@@ -2,7 +2,7 @@ import React from "react";
 import { Button, Grid } from "@material-ui/core";
 import { useStyles } from "./formStyles";
 
-const FormButtons = ({ onClose }) => {
+function FormButtons({ onClose }) {
   const classes = useStyles();
   return (
     <>
@@ -18,6 +18,6 @@ const FormButtons = ({ onClose }) => {
       </Grid>
     </>
   );
-};
+}
 
 export default FormButtons;

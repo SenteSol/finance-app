@@ -39,6 +39,8 @@
     "linebreak-style": "off",
     "react/jsx-props-no-spreading": 0,
     "import/prefer-default-export": "off",
+    "no-restricted-exports": "off",
+    "default-param-last": "off",
     "react/jsx-fragments": 0,
     "func-names": "off",
     "import/no-dynamic-require": "off",

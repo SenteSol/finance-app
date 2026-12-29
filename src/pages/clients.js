@@ -4,7 +4,7 @@ import ClientsView from "../views/clients/get-clients-view";
 import AddClientsView from "../views/clients/add-client-view/add-client-view";
 import EditClientView from "../views/clients/edit-client-view";
 
-const Clients = () => {
+function Clients() {
   const { path } = useRouteMatch();
   return (
     <Switch>
@@ -13,6 +13,6 @@ const Clients = () => {
       <Route path={`${path}/edit-client/:id`} component={EditClientView} />
     </Switch>
   );
-};
+}
 
 export default Clients;

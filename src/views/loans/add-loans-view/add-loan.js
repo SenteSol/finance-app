@@ -8,7 +8,7 @@ import FormButtons from "../../../components/forms-ui/form-buttons";
 import { useStyles } from "../../../components/forms-ui/formStyles";
 import { CURRENCIES } from "../../../constants/currencies";
 
-const AddLoan = ({ clientNames, onClose }) => {
+function AddLoan({ clientNames, onClose }) {
   const classes = useStyles();
   return (
     <Form className={classes.form}>
@@ -35,6 +35,6 @@ const AddLoan = ({ clientNames, onClose }) => {
       </Grid>
     </Form>
   );
-};
+}
 
 export default AddLoan;

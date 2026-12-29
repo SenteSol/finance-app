@@ -11,7 +11,7 @@ import TableList from "../../../components/table";
 import { columns, pathname, section } from "../../../constants/views/loans";
 import AddButton from "../../../components/addButton";
 
-const GetLoansView = () => {
+function GetLoansView() {
   const classes = useStyles();
   const dispatch = useDispatch();
   const loans = useSelector(state => state?.loans.loans);
@@ -34,11 +34,9 @@ const GetLoansView = () => {
       totalOwed: data.totalOwed,
       comment: data.comment,
       buttons: (
-        <>
-          <Link to={{ pathname: `/payments/${data.loanId}/` }} className={classes.link}>
-            <VisibilityIcon className={classes.actionEditIcons} />
-          </Link>
-        </>
+        <Link to={{ pathname: `/payments/${data.loanId}/` }} className={classes.link}>
+          <VisibilityIcon className={classes.actionEditIcons} />
+        </Link>
       )
     }));
 
@@ -59,6 +57,6 @@ const GetLoansView = () => {
       </Grid>
     </ContentUI>
   );
-};
+}
 
 export default GetLoansView;

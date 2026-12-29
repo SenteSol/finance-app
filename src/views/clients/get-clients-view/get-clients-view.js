@@ -12,7 +12,7 @@ import { columns, section, pathname } from "../../../constants/views/clients";
 import SimpleModal from "../../../components/modal/modal";
 import { useStyles } from "./clientStyles";
 
-const ClientsView = () => {
+function ClientsView() {
   const classes = useStyles();
   const dispatch = useDispatch();
   const clients = useSelector(state => state?.clients.clients);
@@ -61,6 +61,6 @@ const ClientsView = () => {
       </Grid>
     </ContentUI>
   );
-};
+}
 
 export default ClientsView;

@@ -1,10 +1,10 @@
-import jwt_decode from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 import store from "../redux/combineStore";
 import { loginUserAction } from "../redux/actions/auth/actions/auth.types";
 
 const decodeActiveToken = token => {
   try {
-    const decoded = jwt_decode(token);
+    const decoded = jwtDecode(token);
     return decoded.exp * 1000 > Date.now() ? decoded : null;
   } catch {
     return null;

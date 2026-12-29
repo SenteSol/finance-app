@@ -4,7 +4,7 @@ import { Button } from "@material-ui/core";
 import AddIcon from "@material-ui/icons/Add";
 import { useStyles } from "./addButtonStyles";
 
-const AddButton = ({ pathname, section }) => {
+function AddButton({ pathname, section }) {
   const classes = useStyles();
   return (
     <span className={classes.addButtonComponent}>
@@ -16,6 +16,6 @@ const AddButton = ({ pathname, section }) => {
       </Link>
     </span>
   );
-};
+}
 
 export default AddButton;

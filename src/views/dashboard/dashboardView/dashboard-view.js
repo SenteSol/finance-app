@@ -6,7 +6,7 @@ import ErrorMessage from "../../../components/error-message";
 import { getMostValuedCustomers, calculatePopularCurrency, calculateRevenuePerMonth } from "../utils";
 import Dashboard from "./dashboard";
 
-const DashboardView = () => {
+function DashboardView() {
   const dispatch = useDispatch();
   const { loans, loading, error } = useSelector(state => state.loans);
 
@@ -28,6 +28,6 @@ const DashboardView = () => {
       )}
     </ContentUI>
   );
-};
+}
 
 export default DashboardView;

@@ -3,7 +3,7 @@ import { Route, useRouteMatch, Switch } from "react-router-dom";
 import LoginView from "../views/auth/login";
 import RegisterView from "../views/auth/registration";
 
-const Authentication = () => {
+function Authentication() {
   const { path } = useRouteMatch();
 
   return (
@@ -12,6 +12,6 @@ const Authentication = () => {
       <Route exact path={`${path}register`} component={RegisterView} />
     </Switch>
   );
-};
+}
 
 export default Authentication;

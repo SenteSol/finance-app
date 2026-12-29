@@ -7,31 +7,29 @@ import donut from "../../../components/charts/donut";
 import barchart from "../../../components/charts/barchart";
 import areaChart from "../../../components/charts/areaChart";
 
-const Dashboard = ({ clients, currency, monthlyRevenue }) => {
+function Dashboard({ clients, currency, monthlyRevenue }) {
   const classes = useStyles();
   const clientData = Object.entries(clients).map(([name, y]) => ({ name, y }));
 
   return (
-    <>
-      <Grid container spacing={2} className={classes.root}>
-        <Grid item xs={12}>
-          <Box border={1} className={classes.section}>
-            <HighchartsReact highcharts={Highcharts} options={areaChart(monthlyRevenue)} />
-          </Box>
-        </Grid>
-        <Grid item xs={6}>
-          <Box border={1} className={classes.section}>
-            <HighchartsReact highcharts={Highcharts} options={barchart(clientData)} className={classes.charts} />
-          </Box>
-        </Grid>
-        <Grid item xs={6}>
-          <Box border={1} className={classes.section}>
-            <HighchartsReact highcharts={Highcharts} options={donut(currency)} />
-          </Box>
-        </Grid>
+    <Grid container spacing={2} className={classes.root}>
+      <Grid item xs={12}>
+        <Box border={1} className={classes.section}>
+          <HighchartsReact highcharts={Highcharts} options={areaChart(monthlyRevenue)} />
+        </Box>
       </Grid>
-    </>
+      <Grid item xs={6}>
+        <Box border={1} className={classes.section}>
+          <HighchartsReact highcharts={Highcharts} options={barchart(clientData)} className={classes.charts} />
+        </Box>
+      </Grid>
+      <Grid item xs={6}>
+        <Box border={1} className={classes.section}>
+          <HighchartsReact highcharts={Highcharts} options={donut(currency)} />
+        </Box>
+      </Grid>
+    </Grid>
   );
-};
+}
 
 export default Dashboard;

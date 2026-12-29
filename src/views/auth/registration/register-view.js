@@ -27,7 +27,7 @@ const validationSchema = Yup.object({
     .required(CONFIRM_PASSWORD_REQUIRED)
 });
 
-const RegisterView = () => {
+function RegisterView() {
   const dispatch = useDispatch();
   return (
     <AuthLayout title="Sign Up" message="Register a new account.">
@@ -40,6 +40,6 @@ const RegisterView = () => {
       </Formik>
     </AuthLayout>
   );
-};
+}
 
 export default RegisterView;

@@ -4,7 +4,7 @@ import { useField } from "formik";
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers";
 import { useStyles } from "./formStyles";
 
-const DateField = ({ name, label, id }) => {
+function DateField({ name, label, id }) {
   const [{ value }, , { setValue }] = useField(name);
   const classes = useStyles();
   return (
@@ -24,6 +24,6 @@ const DateField = ({ name, label, id }) => {
       />
     </MuiPickersUtilsProvider>
   );
-};
+}
 
 export default DateField;

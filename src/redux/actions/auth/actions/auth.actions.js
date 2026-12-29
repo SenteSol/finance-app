@@ -1,4 +1,4 @@
-import jwt_decode from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 import { loginUserAction, registerUserAction, loginFailed, registerFailed, logoutUserAction } from "./auth.types";
 import { instance } from "../../../../config/client";
 import { request } from "../../request";
@@ -10,7 +10,7 @@ export const loginUser = loginData =>
     () => instance.post("auth/login", loginData),
     ({ token }) => {
       saveToken(token);
-      return loginUserAction(jwt_decode(token));
+      return loginUserAction(jwtDecode(token));
     },
     loginFailed
   );

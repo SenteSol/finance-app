@@ -22,7 +22,7 @@ const validationSchema = Yup.object({
   currency: Yup.string().required(CURRENCY_REQUIRED)
 });
 
-const AddPaymentsView = ({ match }) => {
+function AddPaymentsView({ match }) {
   const { id } = match.params;
   const history = useHistory();
   const dispatch = useDispatch();
@@ -64,6 +64,6 @@ const AddPaymentsView = ({ match }) => {
       </Grid>
     </ContentUI>
   );
-};
+}
 
 export default AddPaymentsView;

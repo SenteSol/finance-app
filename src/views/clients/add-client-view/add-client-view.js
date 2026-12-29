@@ -6,7 +6,7 @@ import ErrorMessage from "../../../components/error-message";
 import ClientForm from "../client-form";
 import { addClient } from "../../../redux/actions/clients/actions/client.actions";
 
-const AddClientsView = () => {
+function AddClientsView() {
   const history = useHistory();
   const dispatch = useDispatch();
   const error = useSelector(state => state.clients.error);
@@ -21,6 +21,6 @@ const AddClientsView = () => {
       <ClientForm onSubmit={handleSubmit} onClose={() => history.push("/clients")} />
     </ContentUI>
   );
-};
+}
 
 export default AddClientsView;

@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Safe updates arrive together; major versions get a PR each
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Material UI v4 only supports React 17, so these have to wait until the
+      # remaining v4 screens have moved to v5
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-redux
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@testing-library/react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@mui/*'
+        update-types: ['version-update:semver-major']
+      # The v4 date picker needs these versions
+      - dependency-name: '@date-io/date-fns'
+        update-types: ['version-update:semver-major']
+      - dependency-name: date-fns
+        update-types: ['version-update:semver-major']
+      # react-scripts 5 needs ESLint 8 and this version of its Jest plugin
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: eslint-plugin-jest
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -6,7 +6,7 @@ import Logo from "../../components/logo";
 import ErrorMessage from "../../components/error-message";
 import { useStyles } from "./authStyles";
 
-const AuthLayout = ({ title, message, children }) => {
+function AuthLayout({ title, message, children }) {
   const history = useHistory();
   const classes = useStyles();
   const authState = useSelector(state => state?.authentication);
@@ -41,6 +41,6 @@ const AuthLayout = ({ title, message, children }) => {
       </div>
     </Container>
   );
-};
+}
 
 export default AuthLayout;
