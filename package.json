@@ -56,7 +56,7 @@
     ]
   },
   "devDependencies": {
-    "cypress": "^7.6.0",
+    "cypress": "^16.7.0",
     "eslint": "^8.57.1",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-prettier": "^10.0.0",
