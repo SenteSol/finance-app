@@ -1,0 +1,5 @@
+# Takes priority over the build command in Netlify's own settings, which also
+# ran an obfuscator that produced invalid JavaScript
+[build]
+  command = "npm run build"
+  publish = "build"
