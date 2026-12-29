@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { Formik } from "formik";
 import { Stack } from "@mui/material";
@@ -30,7 +30,7 @@ const validationSchema = Yup.object({
 });
 
 function AddLoanView() {
-  const history = useHistory();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const error = useSelector(state => state.loans.error);
   const clients = useSelector(state => state.clients.clients);
@@ -48,7 +48,7 @@ function AddLoanView() {
   return (
     <ContentUI title="Add loan" error={error}>
       <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
-        <FormPanel saveLabel="Add loan" onClose={() => history.push("/loans")}>
+        <FormPanel saveLabel="Add loan" onClose={() => navigate("/loans")}>
           <SelectField id="client" label="Client" name="client" options={clients.map(({ clientName }) => clientName)} />
           <Stack direction="row" spacing={2}>
             <SelectField id="currency" label="Currency" name="currency" options={CURRENCIES} sx={{ maxWidth: 150 }} />

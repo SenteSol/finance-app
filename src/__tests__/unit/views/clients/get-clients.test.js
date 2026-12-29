@@ -1,40 +1,20 @@
 import React from "react";
-import MatchMediaMock from "jest-matchmedia-mock";
 import { render, screen } from "@testing-library/react";
-import * as reactRedux from "react-redux";
-import ClientsView from "../../../../views/clients/get-clients-view/get-clients-view";
-import { RenderWithRouterMatch } from "../../../test-utils";
+import ClientsView from "../../../../views/clients/get-clients-view";
+import { instance } from "../../../../config/client";
 import { client } from "../../../__fixtures__/client";
-
-let matchMedia;
+import { RenderWithRouterMatch } from "../../../test-utils";
 
 describe("Get clients Tests", () => {
-  const useSelectorMock = jest.spyOn(reactRedux, "useSelector");
-  const useDispatchMock = jest.spyOn(reactRedux, "useDispatch");
-
-  beforeAll(() => {
-    matchMedia = new MatchMediaMock();
-  });
-
-  beforeEach(() => {
-    useSelectorMock.mockClear();
-    useDispatchMock.mockClear();
-  });
-  afterEach(() => {
-    matchMedia.clear();
-  });
-  test("View Clients page should render", async () => {
-    const getClients = jest.fn();
-    useDispatchMock.mockReturnValue(getClients);
-    useSelectorMock.mockReturnValue([client]);
-
-    const { getByText } = render(
+  test("lists the clients from the API", async () => {
+    jest.spyOn(instance, "get").mockResolvedValue({ data: [client] });
+    render(
       <RenderWithRouterMatch>
         <ClientsView />
       </RenderWithRouterMatch>
     );
 
-    expect(screen.getByText("Add client")).toBeTruthy();
-    expect(getByText("Uganda")).toBeInTheDocument();
+    expect(screen.getByText("Add client")).toBeInTheDocument();
+    expect(await screen.findByText("Uganda")).toBeInTheDocument();
   });
 });

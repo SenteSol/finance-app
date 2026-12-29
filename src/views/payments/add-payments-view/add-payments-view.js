@@ -1,5 +1,5 @@
 import React from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Formik } from "formik";
 import { InputAdornment } from "@mui/material";
@@ -19,15 +19,15 @@ const validationSchema = Yup.object({
   comment: Yup.string()
 });
 
-function AddPaymentsView({ match }) {
-  const { id } = match.params;
-  const history = useHistory();
+function AddPaymentsView() {
+  const { id } = useParams();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const error = useSelector(state => state.payments.error);
   const loan = useLoan(id);
   // Payments are always made in the currency of the loan
   const currency = loan && currencyOf(loan.amount);
-  const showPayments = () => history.push(`/payments/${id}`);
+  const showPayments = () => navigate(`/payments/${id}`);
 
   const handleSubmit = async values => {
     if (await dispatch(addPayment({ ...values, currency }, id))) showPayments();

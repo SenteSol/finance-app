@@ -17,7 +17,7 @@ describe("Get Payments Tests", () => {
   test("Get Payments page should render", async () => {
     const { getByText } = render(
       <RenderWithRouterMatch>
-        <GetPaymentsView match={{ params: { id: "test" } }} />
+        <GetPaymentsView />
       </RenderWithRouterMatch>
     );
     expect(getByText("Add payment")).toBeInTheDocument();

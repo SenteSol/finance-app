@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Box, Drawer, IconButton, LinearProgress, Typography, useMediaQuery } from "@mui/material";
 import { Menu as MenuIcon } from "@mui/icons-material";
@@ -13,12 +13,12 @@ const SIDEBAR_WIDTH = 232;
 function ContentUI({ title, subtitle, action, error, loading, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const isSmall = useMediaQuery(theme => theme.breakpoints.down("md"));
-  const history = useHistory();
+  const navigate = useNavigate();
   const authState = useSelector(state => state?.authentication);
 
   useEffect(() => {
     if (!authState?.isAuthenticated) {
-      history.push("/");
+      navigate("/");
     }
   }, [authState]);
 
