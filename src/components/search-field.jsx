@@ -9,7 +9,7 @@ function SearchField({ label, value, onChange }) {
       placeholder={label}
       value={value}
       onChange={event => onChange(event.target.value)}
-      sx={{ width: { xs: "100%", sm: 320 }, mb: 2, bgcolor: "background.paper", borderRadius: 1 }}
+      sx={{ width: { xs: "100%", sm: 320 }, bgcolor: "background.paper", borderRadius: 1 }}
       inputProps={{ "aria-label": label }}
       InputProps={{
         startAdornment: (

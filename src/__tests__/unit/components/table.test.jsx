@@ -13,7 +13,7 @@ const mockApi = (all = names) =>
     return { data: { items, total: matches.length } };
   });
 
-function List({ alwaysPaged }) {
+function List({ alwaysPaged, filters }) {
   const list = usePagedList("shops");
   return (
     <>
@@ -26,6 +26,7 @@ function List({ alwaysPaged }) {
         searchLabel="Search shops"
         empty="No shops yet"
         alwaysPaged={alwaysPaged}
+        filters={filters}
       />
     </>
   );
@@ -90,6 +91,39 @@ test("searches from the first page, once typing stops", async () => {
   expect(await screen.findByText("Acme")).toBeInTheDocument();
   expect(get).toHaveBeenCalledTimes(3);
   expect(get).toHaveBeenLastCalledWith("shops", { params: { page: 1, limit: 10, search: "acme" } });
+});
+
+describe("filters", () => {
+  const filters = [{ name: "size", label: "Size", options: [{ value: "big", label: "Big shops" }] }];
+  const choose = option => {
+    fireEvent.mouseDown(screen.getByLabelText("Size"));
+    fireEvent.click(screen.getByRole("option", { name: option }));
+  };
+
+  test("asks for matching rows from the first page, and can be reset", async () => {
+    const get = mockApi();
+    render(<List filters={filters} />);
+    await screen.findByText("Acme");
+    fireEvent.click(screen.getByLabelText("Go to next page"));
+    await screen.findByText("Shop 11");
+    choose("Big shops");
+    expect(await screen.findByText("Acme")).toBeInTheDocument();
+    expect(get).toHaveBeenLastCalledWith("shops", { params: { page: 1, limit: 10, search: "", size: "big" } });
+    choose("All");
+    await waitFor(() => expect(get).toHaveBeenLastCalledWith("shops", { params: { page: 1, limit: 10, search: "" } }));
+  });
+
+  test("stay on screen when nothing matches", async () => {
+    vi.spyOn(instance, "get").mockImplementation(async (url, { params: { size } }) => ({
+      data: size ? { items: [], total: 0 } : { items: [{ name: "Acme" }], total: 1 }
+    }));
+    render(<List filters={filters} />);
+    await screen.findByText("Acme");
+    choose("Big shops");
+    expect(await screen.findByText("Nothing matches these filters")).toBeInTheDocument();
+    choose("All");
+    expect(await screen.findByText("Acme")).toBeInTheDocument();
+  });
 });
 
 test("says when nothing matches, and can be cleared", async () => {
