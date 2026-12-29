@@ -1,5 +1,5 @@
 import { instance } from "../../../../config/client";
-import { getLoansAction, getALoanAction, addLoanAction, loanActionFailed } from "./loan.types";
+import { getLoansAction, getALoanAction, addLoanAction, editLoanAction, loanActionFailed } from "./loan.types";
 import { loadingLoansAction } from "../../loader/loading.actions";
 import { request } from "../../request";
 
@@ -11,3 +11,10 @@ export const getLoans = () => dispatch => {
 export const getLoan = loanId => request(() => instance.get(`finance/${loanId}`), getALoanAction, loanActionFailed);
 
 export const addLoan = loanData => request(() => instance.post("finance", loanData), addLoanAction, loanActionFailed);
+
+export const editLoan = (loanData, loanId) =>
+  request(
+    () => instance.put(`finance/${loanId}`, loanData),
+    ({ message }) => editLoanAction(message),
+    loanActionFailed
+  );

@@ -5,6 +5,7 @@ export const columns = [
   { id: "interestAmount", label: "Interest", align: "right" },
   { id: "totalOwed", label: "Owed", align: "right" },
   { id: "nextInterest", label: "Next interest" },
+  { id: "dueDate", label: "Due" },
   { id: "actions", label: "", align: "right" }
 ];
 

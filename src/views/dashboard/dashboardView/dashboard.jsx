@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Link, Stack, Typography } from "@mui/material";
+import DueDate from "../../../components/due-date";
 import InterestPill from "../../../components/interest-pill";
 import Panel from "../../../components/panel";
 import { CURRENCY_COLORS, COLORS } from "../../../styles/theme";
@@ -8,10 +9,12 @@ import { nextInterest } from "../../../utils/loans";
 import { formatMoney } from "../../../utils/money";
 import {
   calculatePopularCurrency,
+  getLateLoans,
   getMonthLabels,
   getMostValuedCustomers,
   getNextInterest,
   revenueByCurrency,
+  summariseLate,
   summariseLoans
 } from "../utils";
 import RevenueChart from "./revenue-chart";
@@ -88,6 +91,51 @@ function Revenue({ loans }) {
   );
 }
 
+function LoanLine({ loan, detail, children }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Box sx={{ mr: "auto", minWidth: 0 }}>
+        <Link
+          component={RouterLink}
+          to={`/payments/${loan.loanId}`}
+          color="inherit"
+          underline="hover"
+          sx={{ fontWeight: 600 }}
+        >
+          {loan.client}
+        </Link>
+        <Typography variant="body2" color="text.secondary">
+          {detail}
+        </Typography>
+      </Box>
+      {children}
+    </Box>
+  );
+}
+
+function LateRepayments({ loans }) {
+  const late = getLateLoans(loans);
+  if (late.length === 0) return null;
+  return (
+    <Section title="Late repayments">
+      <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" } }}>
+        <Box component="dl" sx={{ m: 0 }}>
+          {summariseLate(loans).map(({ label, amount }) => (
+            <Figure key={label} label={label} value={formatMoney(amount)} />
+          ))}
+        </Box>
+        <Stack spacing={2}>
+          {late.map(loan => (
+            <LoanLine key={loan.loanId} loan={loan} detail={loan.amountLate}>
+              <DueDate loan={loan} />
+            </LoanLine>
+          ))}
+        </Stack>
+      </Box>
+    </Section>
+  );
+}
+
 function UpcomingInterest({ loans }) {
   const upcoming = getNextInterest(loans);
   return (
@@ -95,23 +143,9 @@ function UpcomingInterest({ loans }) {
       {upcoming.length === 0 && <Typography color="text.secondary">No open loans are earning interest.</Typography>}
       <Stack spacing={2}>
         {upcoming.map(loan => (
-          <Box key={loan.loanId} sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Box sx={{ mr: "auto", minWidth: 0 }}>
-              <Link
-                component={RouterLink}
-                to={`/payments/${loan.loanId}`}
-                color="inherit"
-                underline="hover"
-                sx={{ fontWeight: 600 }}
-              >
-                {loan.client}
-              </Link>
-              <Typography variant="body2" color="text.secondary">
-                {nextInterest(loan)} at {loan.rate}
-              </Typography>
-            </Box>
+          <LoanLine key={loan.loanId} loan={loan} detail={`${nextInterest(loan)} at ${loan.rate}`}>
             <InterestPill loan={loan} />
-          </Box>
+          </LoanLine>
         ))}
       </Stack>
     </Section>
@@ -165,6 +199,7 @@ function Dashboard({ loans }) {
   return (
     <Stack spacing={3}>
       <Revenue loans={loans} />
+      <LateRepayments loans={loans} />
       <Box
         sx={{
           display: "grid",

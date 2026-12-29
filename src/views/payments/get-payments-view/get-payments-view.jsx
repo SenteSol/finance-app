@@ -10,6 +10,7 @@ import { columns } from "../../../constants/views/payments";
 import { currencyOf, formatPayment } from "../../../utils/money";
 import { usePagedList } from "../../../utils/use-paged-list";
 import { useLoan } from "../use-loan";
+import RepaymentPlan from "./repayment-plan";
 
 const toRow = (payment, onDelete) => {
   const amountPaid = formatPayment(payment.amountPaid, currencyOf(payment.amountPending));
@@ -55,6 +56,7 @@ function GetPaymentsView() {
         </>
       }
     >
+      {loan && <RepaymentPlan loan={loan} />}
       <TableList
         columns={columns}
         list={list}

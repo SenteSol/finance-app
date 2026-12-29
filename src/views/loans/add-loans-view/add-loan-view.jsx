@@ -9,6 +9,7 @@ import TextFieldWrapper from "../../../components/forms-ui/TextField";
 import SelectField from "../../../components/forms-ui/select-field";
 import DateField, { today } from "../../../components/forms-ui/date-field";
 import FormPanel from "../../../components/forms-ui/form-panel";
+import RepaymentFields from "../../../components/forms-ui/repayment-fields";
 import {
   CLIENT_REQUIRED,
   CURRENCY_REQUIRED,
@@ -16,6 +17,7 @@ import {
   RATE_REQUIRED,
   DATE_DISBURSED_REQUIRED
 } from "../../../constants/views/loans";
+import { instalmentsSchema } from "../../../constants/views/repayments";
 import { CURRENCIES } from "../../../constants/currencies";
 import { addLoan } from "../../../redux/actions/loans/actions/loan.actions";
 import { getClients } from "../../../redux/actions/clients/actions/client.actions";
@@ -26,7 +28,9 @@ const validationSchema = Yup.object({
   rate: Yup.number().typeError(RATE_REQUIRED).min(0, RATE_REQUIRED).required(RATE_REQUIRED),
   currency: Yup.string().required(CURRENCY_REQUIRED),
   dateDisbursed: Yup.string().required(DATE_DISBURSED_REQUIRED),
-  comment: Yup.string()
+  comment: Yup.string(),
+  frequency: Yup.string(),
+  instalments: Yup.mixed().when("frequency", { is: Boolean, then: () => instalmentsSchema })
 });
 
 // Clients who share a name are told apart by their email
@@ -46,10 +50,20 @@ function AddLoanView() {
     dispatch(getClients());
   }, []);
 
-  const initialValues = { clientId: "", amount: "", rate: "", currency: "", comment: "", dateDisbursed: today() };
+  const initialValues = {
+    clientId: "",
+    amount: "",
+    rate: "",
+    currency: "",
+    comment: "",
+    dateDisbursed: today(),
+    frequency: "",
+    instalments: ""
+  };
 
-  const handleSubmit = async (values, { resetForm }) => {
-    if (await dispatch(addLoan(values))) resetForm();
+  const handleSubmit = async ({ frequency, instalments, ...loan }, { resetForm }) => {
+    const plan = frequency && { repaymentPlan: { frequency, instalments: Number(instalments) } };
+    if (await dispatch(addLoan({ ...loan, ...plan }))) resetForm();
   };
 
   return (
@@ -69,6 +83,7 @@ function AddLoanView() {
             inputProps={{ inputMode: "decimal" }}
           />
           <DateField id="dateDisbursed" label="Date given" name="dateDisbursed" />
+          <RepaymentFields label="Repayments (optional)" />
           <TextFieldWrapper id="comment" label="Comment (optional)" name="comment" />
         </FormPanel>
       </Formik>

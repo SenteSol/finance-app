@@ -16,3 +16,5 @@ export const daysToInterest = loan =>
 
 export const nextInterest = loan =>
   formatMoney((parseAmount(principalOf(loan)) * parseFloat(loan.rate)) / 100, currencyOf(loan.amount));
+
+export const lateLabel = ({ daysLate }) => `${daysLate} ${daysLate === 1 ? "day" : "days"} late`;
