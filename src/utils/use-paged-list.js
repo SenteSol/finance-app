@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { instance } from "../config/client";
 import { errorFrom } from "../redux/actions/request";
 
-export const PAGE_SIZES = [10, 25, 100];
+export const PAGE_SIZES = [5, 10, 25, 50, 100];
+const DEFAULT_PAGE_SIZE = 10;
 const SEARCH_DELAY = 300;
 
 // Loads one page of a list from the API, which also does the searching.
 // Pages are counted from zero here, and from one in the API.
 export const usePagedList = url => {
-  const [query, setQuery] = useState({ page: 0, limit: PAGE_SIZES[0], search: "" });
+  const [query, setQuery] = useState({ page: 0, limit: DEFAULT_PAGE_SIZE, search: "" });
   const [result, setResult] = useState({ items: [], total: 0, search: "" });
   const [searchText, setSearchText] = useState("");
   const [loading, setLoading] = useState(true);

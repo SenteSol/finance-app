@@ -72,8 +72,9 @@ function NoRows({ search, loading, empty }) {
   return loading ? <TablePlaceholder /> : <Panel>{empty}</Panel>;
 }
 
-// Shows a list from `usePagedList`, with a search field if it has a `searchLabel`
-function TableList({ columns, list, toRow, empty, searchLabel }) {
+// Shows a list from `usePagedList`, with a search field if it has a `searchLabel`.
+// Lists that fit on one page only show page controls when `alwaysPaged`.
+function TableList({ columns, list, toRow, empty, searchLabel, alwaysPaged }) {
   const { items, total, page, limit, search, searchText, loading } = list;
   const hasRows = items.length > 0;
   const canSearch = searchLabel && (hasRows || search || searchText);
@@ -85,7 +86,7 @@ function TableList({ columns, list, toRow, empty, searchLabel }) {
       {hasRows && (
         <Panel sx={{ overflow: "hidden" }}>
           <Rows columns={columns} rows={items.map(toRow)} />
-          {total > PAGE_SIZES[0] && (
+          {(alwaysPaged || total > PAGE_SIZES[0]) && (
             <TablePagination
               rowsPerPageOptions={PAGE_SIZES}
               component="div"

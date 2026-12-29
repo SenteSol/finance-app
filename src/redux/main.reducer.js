@@ -3,7 +3,7 @@ import authReducer from "./reducers/auth.reducer";
 import clientReducer from "./reducers/clients.reducer";
 import loansReducer from "./reducers/loans.reducer";
 import paymentsReducer from "./reducers/payments.reducer";
-import { CLEAR_ERRORS } from "./actions/errors";
+import { errorActions } from "./actions/errors/error.actions";
 import { authActionTypes } from "./actions/auth/actions/auth.types";
 
 const appReducer = combineReducers({
@@ -19,7 +19,7 @@ const withoutErrors = state =>
 const mainReducer = (state, action) => {
   // Logging out resets everything so that the next user starts with a clean slate
   if (action.type === authActionTypes.LOGOUT_USER) return appReducer(undefined, action);
-  if (action.type === CLEAR_ERRORS) return withoutErrors(state);
+  if (action.type === errorActions.CLEAR_ERRORS) return withoutErrors(state);
   return appReducer(state, action);
 };
 

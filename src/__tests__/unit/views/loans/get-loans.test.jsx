@@ -27,5 +27,6 @@ test("lists a page of loans", async () => {
   expect(screen.getByText("Add loan")).toBeInTheDocument();
   expect(await screen.findByText("Acme")).toBeInTheDocument();
   expect(screen.getByText("Sewing machines")).toBeInTheDocument();
+  expect(screen.getByLabelText("Go to next page")).toBeInTheDocument();
   expect(get).toHaveBeenCalledWith("finance/manager/email", { params: { page: 1, limit: 10, search: "" } });
 });

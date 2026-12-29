@@ -48,6 +48,7 @@ function ClientsView() {
         list={list}
         toRow={client => toRow(client, list.remove)}
         searchLabel="Search clients"
+        alwaysPaged
         empty={<EmptyState title="No clients yet">Add the first person or business you lend to.</EmptyState>}
       />
     </ContentUI>
