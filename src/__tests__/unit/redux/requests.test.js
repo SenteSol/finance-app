@@ -1,10 +1,10 @@
 import store from "../../../redux/combineStore";
 import { instance } from "../../../config/client";
 import { loginUserAction, logoutUserAction } from "../../../redux/actions/auth/actions/auth.types";
-import { getLoansAction } from "../../../redux/actions/loans/actions/loan.types";
+import { getLoanSummaryAction } from "../../../redux/actions/loans/actions/loan.types";
 import { registerUser } from "../../../redux/actions/auth/actions/auth.actions";
 import { clearErrorsAction } from "../../../redux/actions/errors/error.actions";
-import { getLoans } from "../../../redux/actions/loans/actions/loan.actions";
+import { getLoanSummary } from "../../../redux/actions/loans/actions/loan.actions";
 import { addPayment } from "../../../redux/actions/payments/actions/payments.actions";
 import { editClient } from "../../../redux/actions/clients/actions/client.actions";
 import { createToken } from "../../__fixtures__/token";
@@ -28,7 +28,7 @@ describe("API requests", () => {
 
   test("a network failure stops loading and reports an error", async () => {
     instance.defaults.adapter = () => Promise.reject(new Error("Network Error"));
-    await store.dispatch(getLoans());
+    await store.dispatch(getLoanSummary());
     const { loading, error } = store.getState().loans;
     expect(loading).toBe(false);
     expect(error.message).toMatch(/could not reach the server/i);
@@ -65,14 +65,14 @@ describe("API requests", () => {
     localStorage.setItem("jwtToken", "Bearer old");
     store.dispatch(loginUserAction({ firstName: "Test" }));
     respondWith(401, "Unauthorized");
-    await store.dispatch(getLoans());
+    await store.dispatch(getLoanSummary());
     expect(localStorage.getItem("jwtToken")).toBeNull();
     expect(store.getState().authentication.isAuthenticated).toBe(false);
   });
 
   test("logging out clears the previous user's data", () => {
-    store.dispatch(getLoansAction([{ loanId: "loan-1" }]));
+    store.dispatch(getLoanSummaryAction({ loans: 1 }));
     store.dispatch(logoutUserAction());
-    expect(store.getState().loans.loans).toEqual([]);
+    expect(store.getState().loans.summary).toBeNull();
   });
 });

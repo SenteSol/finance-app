@@ -1,13 +1,13 @@
 export const loanActionTypes = {
-  GET_ALL_LOANS: "GET_ALL_LOANS",
+  GET_LOAN_SUMMARY: "GET_LOAN_SUMMARY",
   GET_LOAN: "GET_LOAN",
   ADD_A_LOAN: "ADD_A_LOAN",
   EDIT_A_LOAN: "EDIT_A_LOAN",
   LOAN_REQUEST_FAILED: "LOAN_REQUEST_FAILED"
 };
 
-export const getLoansAction = payload => ({
-  type: loanActionTypes.GET_ALL_LOANS,
+export const getLoanSummaryAction = payload => ({
+  type: loanActionTypes.GET_LOAN_SUMMARY,
   payload
 });
 

@@ -6,9 +6,6 @@ const PERIOD_DAYS = 30;
 
 export const isOpen = loan => !loan.dateCleared && parseAmount(loan.totalOwed) > 0;
 
-// Loans that aren't linked to a client only have a name to go by
-export const borrowerOf = loan => loan.clientId ?? loan.client;
-
 export const principalOf = loan => loan.pendingPrinciple || loan.amount;
 
 export const daysToInterest = loan =>

@@ -2,7 +2,7 @@ import { loanActionTypes } from "../actions/loans/actions/loan.types";
 import { loadingActions } from "../actions/loader/loading.actions";
 
 const initialState = {
-  loans: [],
+  summary: null,
   loan: {},
   error: "",
   delete: false,
@@ -16,10 +16,10 @@ const loansReducer = (state = initialState, action) => {
         ...state,
         loading: true
       };
-    case loanActionTypes.GET_ALL_LOANS:
+    case loanActionTypes.GET_LOAN_SUMMARY:
       return {
         ...state,
-        loans: action.payload,
+        summary: action.payload,
         loan: {},
         error: {},
         loading: false,
@@ -29,7 +29,7 @@ const loansReducer = (state = initialState, action) => {
     case loanActionTypes.GET_LOAN:
       return {
         ...state,
-        loans: [],
+        summary: null,
         loan: action.payload,
         error: {},
         loading: false,
@@ -39,7 +39,7 @@ const loansReducer = (state = initialState, action) => {
     case loanActionTypes.EDIT_A_LOAN:
       return {
         ...state,
-        loans: [],
+        summary: null,
         loan: action.payload,
         error: {},
         loading: false,
