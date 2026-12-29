@@ -14,13 +14,6 @@ updates:
     ignore:
       - dependency-name: '@mui/*'
         update-types: ['version-update:semver-major']
-      # react-scripts 5 needs ESLint 8, and these are the last plugins for it
-      - dependency-name: eslint
-        update-types: ['version-update:semver-major']
-      - dependency-name: eslint-plugin-cypress
-        update-types: ['version-update:semver-major']
-      - dependency-name: eslint-plugin-jest
-        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

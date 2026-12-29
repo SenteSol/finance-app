@@ -3,36 +3,31 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@emotion/react": "^11.10.5",
-    "@emotion/styled": "^11.10.5",
-    "@mui/icons-material": "^5.11.0",
-    "@mui/material": "^5.11.3",
-    "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "axios": "^1.23.0",
-    "dayjs": "^1.10.6",
-    "formik": "^2.2.9",
-    "highcharts": "^13.1.1",
-    "highcharts-react-official": "^3.0.0",
-    "jwt-decode": "^4.0.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-redux": "^9.3.3",
-    "react-router-dom": "^7.18.8",
-    "react-scripts": "^5.0.1",
-    "redux": "^5.0.1",
-    "redux-thunk": "^3.1.0",
-    "yup": "^1.7.1"
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@mui/icons-material": "5.18.0",
+    "@mui/material": "5.18.0",
+    "axios": "1.23.0",
+    "dayjs": "1.11.23",
+    "formik": "2.4.9",
+    "highcharts": "13.1.1",
+    "highcharts-react-official": "3.2.4",
+    "jwt-decode": "4.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-redux": "9.3.3",
+    "react-router-dom": "7.18.8",
+    "redux": "5.0.1",
+    "redux-thunk": "3.1.0",
+    "yup": "1.7.1"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test --testPathPattern src/__tests__/unit --env=jsdom --coverage --silent",
+    "start": "vite",
+    "build": "vite build",
+    "test": "vitest run --coverage",
     "cypress": "cypress open",
-    "eject": "react-scripts eject",
-    "lint:js": "eslint src --fix",
-    "lint:check-js": "eslint src",
+    "lint:js": "eslint . --fix",
+    "lint:check-js": "eslint .",
     "prepare": "husky"
   },
   "browserslist": {
@@ -48,38 +43,24 @@
     ]
   },
   "devDependencies": {
-    "cypress": "^16.7.0",
-    "eslint": "^8.57.1",
-    "eslint-config-airbnb": "^19.0.4",
-    "eslint-config-prettier": "^10.0.0",
-    "eslint-plugin-cypress": "^3.6.0",
-    "eslint-plugin-import": "^2.23.3",
-    "eslint-plugin-jest": "^27.9.0",
-    "eslint-plugin-jsx-a11y": "^6.4.1",
-    "eslint-plugin-prettier": "^5.5.0",
-    "eslint-plugin-react": "^7.23.2",
-    "eslint-plugin-react-hooks": "^4.2.0",
-    "husky": "^9.1.7",
-    "jest-matchmedia-mock": "^1.1.0",
-    "prettier": "^3.10.0"
-  },
-  "jest": {
-    "coverageThreshold": {
-      "global": {
-        "branches": 50,
-        "functions": 50,
-        "lines": 50,
-        "statements": 70
-      }
-    },
-    "coveragePathIgnorePatterns": [
-      "/src/App.js",
-      "/src/index.js",
-      "./src/__tests__/__fixtures__/*"
-    ],
-    "moduleNameMapper": {
-      "^axios$": "axios/dist/node/axios.cjs",
-      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
-    }
+    "@eslint/js": "10.0.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "cypress": "16.7.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-cypress": "7.3.0",
+    "eslint-plugin-import-x": "4.20.5",
+    "eslint-plugin-prettier": "5.5.7",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "husky": "9.1.7",
+    "jsdom": "29.1.1",
+    "prettier": "3.10.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   }
 }

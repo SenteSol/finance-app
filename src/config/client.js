@@ -3,7 +3,7 @@ import store from "../redux/combineStore";
 import { logoutUserAction } from "../redux/actions/auth/actions/auth.types";
 
 export const instance = axios.create({
-  baseURL: process.env.REACT_APP_BASE_URL
+  baseURL: import.meta.env.REACT_APP_BASE_URL
 });
 
 instance.interceptors.request.use(config => {
