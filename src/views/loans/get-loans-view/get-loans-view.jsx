@@ -1,5 +1,6 @@
 import { Typography } from "@mui/material";
 import ContentUI from "../../../components/content-ui";
+import DueDate from "../../../components/due-date";
 import EmptyState from "../../../components/empty-state";
 import InterestPill from "../../../components/interest-pill";
 import LinkButton from "../../../components/link-button";
@@ -30,6 +31,7 @@ const toRow = loan => ({
   ),
   totalOwed: <strong>{loan.totalOwed}</strong>,
   nextInterest: <InterestPill loan={loan} />,
+  dueDate: <DueDate loan={loan} />,
   actions: (
     <LinkButton to={`/payments/${loan.loanId}`} variant="text" size="small">
       Payments

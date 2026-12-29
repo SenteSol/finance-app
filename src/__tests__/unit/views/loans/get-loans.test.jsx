@@ -17,7 +17,10 @@ const createLoan = (loanId, client, comment) => ({
 });
 
 test("lists a page of loans", async () => {
-  const items = [createLoan("1", "Acme", "Generator stock"), createLoan("2", "Namuli Tailors", "Sewing machines")];
+  const items = [
+    { ...createLoan("1", "Acme", "Generator stock"), dueDate: "2026-02-01", daysLate: 1, amountLate: "$100.00" },
+    { ...createLoan("2", "Namuli Tailors", "Sewing machines"), dueDate: "2030-05-06", daysLate: 0 }
+  ];
   const get = vi.spyOn(instance, "get").mockResolvedValue({ data: { items, total: 2 } });
   render(
     <RenderWithRouterMatch>
@@ -27,6 +30,8 @@ test("lists a page of loans", async () => {
   expect(screen.getByText("Add loan")).toBeInTheDocument();
   expect(await screen.findByText("Acme")).toBeInTheDocument();
   expect(screen.getByText("Sewing machines")).toBeInTheDocument();
+  expect(screen.getByText("1 day late")).toBeInTheDocument();
+  expect(screen.getByText("2030-05-06")).toBeInTheDocument();
   expect(screen.getByLabelText("Go to next page")).toBeInTheDocument();
   expect(get).toHaveBeenCalledWith("finance/manager/email", { params: { page: 1, limit: 10, search: "" } });
 });

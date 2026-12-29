@@ -36,6 +36,7 @@ const loansReducer = (state = initialState, action) => {
         delete: false
       };
     case loanActionTypes.ADD_A_LOAN:
+    case loanActionTypes.EDIT_A_LOAN:
       return {
         ...state,
         loans: [],

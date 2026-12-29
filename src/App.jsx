@@ -11,6 +11,7 @@ import AddClientView from "./views/clients/add-client-view/add-client-view";
 import EditClientView from "./views/clients/edit-client-view";
 import LoansView from "./views/loans/get-loans-view";
 import AddLoanView from "./views/loans/add-loans-view/add-loan-view";
+import RepaymentPlanView from "./views/loans/repayment-plan-view";
 import PaymentsView from "./views/payments/get-payments-view";
 import AddPaymentView from "./views/payments/add-payments-view";
 
@@ -30,6 +31,7 @@ function App() {
             <Route path="/clients/edit-client/:id" element={<EditClientView />} />
             <Route path="/loans" element={<LoansView />} />
             <Route path="/loans/add-loan" element={<AddLoanView />} />
+            <Route path="/loans/repayment-plan/:id" element={<RepaymentPlanView />} />
             <Route path="/payments/:id" element={<PaymentsView />} />
             <Route path="/payments/add-payment/:id" element={<AddPaymentView />} />
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,6 +4,12 @@ import { borrowerOf, daysToInterest, isOpen, principalOf } from "../../utils/loa
 
 const MONTHS_SHOWN = 12;
 const TOP_CUSTOMERS = 5;
+const LATE_RANGES = [
+  { label: "1 to 30 days", from: 1, to: 30 },
+  { label: "31 to 60 days", from: 31, to: 60 },
+  { label: "61 to 90 days", from: 61, to: 90 },
+  { label: "Over 90 days", from: 91, to: Infinity }
+];
 
 const sum = values => values.reduce((total, value) => total + value, 0);
 
@@ -73,4 +79,21 @@ export const getNextInterest = (loans, limit = 5) =>
   loans
     .filter(loan => isOpen(loan) && parseFloat(loan.rate) > 0)
     .sort((a, b) => daysToInterest(a) - daysToInterest(b))
+    .slice(0, limit);
+
+// What is late, in dollars, by how long it has been late
+export const summariseLate = loans =>
+  LATE_RANGES.map(({ label, from, to }) => ({
+    label,
+    amount: sum(
+      loans
+        .filter(({ daysLate }) => daysLate >= from && daysLate <= to)
+        .map(({ amountLate }) => convertToDollars(amountLate))
+    )
+  }));
+
+export const getLateLoans = (loans, limit = 5) =>
+  loans
+    .filter(({ daysLate }) => daysLate > 0)
+    .sort((a, b) => b.daysLate - a.daysLate)
     .slice(0, limit);

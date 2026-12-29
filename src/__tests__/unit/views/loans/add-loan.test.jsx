@@ -62,8 +62,16 @@ describe("Add Loans Tests", () => {
       expect.objectContaining({ clientId: "client-3", amount: "2500", rate: "5", currency: "USD" })
     );
 
+    expect(post.mock.calls[0][1]).not.toHaveProperty("repaymentPlan");
+
+    pick("Repayments (optional)", "Weekly");
+    fireEvent.click(screen.getByRole("button", { name: "Add loan" }));
+    expect(await screen.findByText("Enter a whole number from 1 to 520")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("How many"), { target: { value: "8" } });
+
     post.mockResolvedValueOnce({ data: {} });
     fireEvent.click(screen.getByRole("button", { name: "Add loan" }));
     await waitFor(() => expect(amount).toHaveValue(""));
+    expect(post.mock.lastCall[1].repaymentPlan).toEqual({ frequency: "weekly", instalments: 8 });
   });
 });

@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { daysToInterest, isOpen, nextInterest } from "../../../utils/loans";
-import { getNextInterest, summariseLoans } from "../../../views/dashboard/utils";
+import { getLateLoans, getNextInterest, summariseLate, summariseLoans } from "../../../views/dashboard/utils";
 
 const createLoan = (overrides = {}) => ({
   loanId: "loan-1",
@@ -42,4 +42,23 @@ test("lists the soonest charges first, leaving out interest-free loans", () => {
   const later = createLoan({ loanId: "later", dateUpdated: dayjs().format("YYYY-MM-DD") });
   const free = createLoan({ loanId: "free", rate: "0%" });
   expect(getNextInterest([later, free, createLoan()]).map(({ loanId }) => loanId)).toEqual(["loan-1", "later"]);
+});
+
+test("adds up late money in dollars by how late it is, latest loans first", () => {
+  const late = (loanId, daysLate, amountLate) => createLoan({ loanId, daysLate, amountLate });
+  const loans = [
+    late("a", 30, "$10.00"),
+    late("b", 31, "UGX 70,000.00"),
+    late("c", 90, "$40.00"),
+    late("d", 91, "$80.00"),
+    late("on time", 0, "$0.00"),
+    createLoan({ loanId: "no plan" })
+  ];
+  expect(summariseLate(loans)).toEqual([
+    { label: "1 to 30 days", amount: 10 },
+    { label: "31 to 60 days", amount: 20 },
+    { label: "61 to 90 days", amount: 40 },
+    { label: "Over 90 days", amount: 80 }
+  ]);
+  expect(getLateLoans(loans).map(({ loanId }) => loanId)).toEqual(["d", "c", "b", "a"]);
 });
