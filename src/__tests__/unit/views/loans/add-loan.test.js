@@ -24,17 +24,17 @@ describe("Add Loans Tests", () => {
         <AddLoanView />
       </RenderWithRouterMatch>
     );
-    expect(getByText("Close")).toBeInTheDocument();
-    const datePicker = screen.getByLabelText("Date disbursed");
-    const rate = screen.getByLabelText("Rate");
+    expect(getByText("Cancel")).toBeInTheDocument();
+    const datePicker = screen.getByLabelText("Date given");
+    const rate = screen.getByLabelText("Interest rate (%)");
     const amount = screen.getByLabelText("Amount");
-    const comment = screen.getByLabelText("Comment");
-    fireEvent.change(datePicker, { target: { value: loans.date } });
+    const comment = screen.getByLabelText("Comment (optional)");
+    fireEvent.change(datePicker, { target: { value: "2021-12-06" } });
     fireEvent.change(rate, { target: { value: loans.rate } });
     fireEvent.change(amount, { target: { value: loans.amount } });
     fireEvent.change(comment, { target: { value: loans.comment } });
-    const saveButton = screen.getByRole("button", { name: "Save" });
-    const closeButton = screen.getByRole("button", { name: "Close" });
+    const saveButton = screen.getByRole("button", { name: "Add loan" });
+    const closeButton = screen.getByRole("button", { name: "Cancel" });
     fireEvent.click(saveButton);
     fireEvent.click(closeButton);
     await waitFor(() => getByText(/Dashboard/i));
@@ -55,12 +55,12 @@ describe("Add Loans Tests", () => {
     };
     const amount = screen.getByLabelText("Amount");
     fireEvent.change(amount, { target: { value: "2500" } });
-    fireEvent.change(screen.getByLabelText("Rate"), { target: { value: "5" } });
+    fireEvent.change(screen.getByLabelText("Interest rate (%)"), { target: { value: "5" } });
     pick("Client", "Test Client");
     pick("Currency", "USD");
     expect(amount).toHaveValue("2500");
 
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add loan" }));
     expect(await screen.findByText("Try again")).toBeInTheDocument();
     expect(amount).toHaveValue("2500");
     expect(post).toHaveBeenCalledWith(
@@ -69,7 +69,7 @@ describe("Add Loans Tests", () => {
     );
 
     post.mockResolvedValueOnce({ data: {} });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add loan" }));
     await waitFor(() => expect(amount).toHaveValue(""));
   });
 });

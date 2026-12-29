@@ -1,10 +1,10 @@
 import { instance } from "../../../../config/client";
 import { getPaymentsAction, addPaymentAction, paymentActionFailed } from "./payments.types";
-import { loadingAction } from "../../loader/loading.actions";
+import { loadingPaymentsAction } from "../../loader/loading.actions";
 import { request } from "../../request";
 
 export const getPayments = loanId => dispatch => {
-  dispatch(loadingAction());
+  dispatch(loadingPaymentsAction());
   return dispatch(
     request(
       () => instance.get(`payment/loans/${loanId}`),

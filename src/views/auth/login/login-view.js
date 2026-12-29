@@ -17,7 +17,7 @@ const validationSchema = Yup.object({
 function LoginView() {
   const dispatch = useDispatch();
   return (
-    <AuthLayout title="Welcome back" message="Please enter your email address and password to access your dashboard.">
+    <AuthLayout title="Log in" message="Pick up where you left off.">
       <Formik
         initialValues={initialValues}
         validationSchema={validationSchema}

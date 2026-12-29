@@ -22,21 +22,21 @@ describe("Add Clients Tests", () => {
       </RenderWithRouterMatch>
     );
 
-    expect(getByText("Close")).toBeInTheDocument();
-    const clientName = screen.getByLabelText("Client");
+    expect(getByText("Cancel")).toBeInTheDocument();
+    const clientName = screen.getByLabelText("Name");
     const address = screen.getByLabelText("Address");
     const city = screen.getByLabelText("City");
     const country = screen.getByLabelText("Country");
-    const email = screen.getByLabelText("Email Address");
-    const number = screen.getByLabelText("Tel No");
+    const email = screen.getByLabelText("Email");
+    const number = screen.getByLabelText("Phone");
     fireEvent.change(clientName, { target: { value: client.name } });
     fireEvent.change(address, { target: { value: client.address } });
     fireEvent.change(city, { target: { value: client.city } });
     fireEvent.change(country, { target: { value: client.country } });
     fireEvent.change(email, { target: { value: client.email } });
     fireEvent.change(number, { target: { value: client.number } });
-    const saveButton = screen.getByRole("button", { name: "Save" });
-    const closeButton = screen.getByRole("button", { name: "Close" });
+    const saveButton = screen.getByRole("button", { name: "Add client" });
+    const closeButton = screen.getByRole("button", { name: "Cancel" });
     fireEvent.click(saveButton);
     fireEvent.click(closeButton);
     await waitFor(() => getByText(/Dashboard/i));

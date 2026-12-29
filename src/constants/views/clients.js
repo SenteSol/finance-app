@@ -1,18 +1,15 @@
 export const columns = [
-  { id: "name", label: "Client", maxWidth: 170 },
-  { id: "name", label: "Email", maxWidth: 100 },
-  { id: "name", label: "Contact", maxWidth: 170 },
-  { id: "code", label: "Address", maxWidth: 100 },
-  { id: "name", label: "Country", maxWidth: 170 },
-  { id: "name", label: "", minWidth: 170 }
+  { id: "name", label: "Client" },
+  { id: "email", label: "Email" },
+  { id: "number", label: "Phone" },
+  { id: "address", label: "Address" },
+  { id: "country", label: "Country" },
+  { id: "actions", label: "", align: "right" }
 ];
 
-export const section = "Client";
-export const pathname = "/clients/add-client/";
-
-export const CLIENT_NAME_REQUIRED = "Client name required";
-export const ADDRESS_REQUIRED = "Address required";
-export const CITY_REQUIRED = "City required";
-export const COUNTRY_REQUIRED = "Country required";
-export const CLIENT_EMAIL_REQUIRED = "Client email required";
-export const CLIENT_NUMBER_REQUIRED = "Contact number required";
+export const CLIENT_NAME_REQUIRED = "Enter the client's name";
+export const ADDRESS_REQUIRED = "Enter an address";
+export const CITY_REQUIRED = "Enter a city";
+export const COUNTRY_REQUIRED = "Enter a country";
+export const CLIENT_EMAIL_REQUIRED = "Enter an email address";
+export const CLIENT_NUMBER_REQUIRED = "Enter a phone number";

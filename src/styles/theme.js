@@ -1,117 +1,75 @@
-import { createTheme } from "@mui/material/styles";
+import { alpha, createTheme } from "@mui/material/styles";
 
 export const COLORS = {
-  LIGHT: "#eee",
-  MEDIUM_GREY: "#00aba6",
-  DARK_GREY: "#777",
-  WHITE: "#fff",
-  LIGHT_BLUE: "#32b8cb",
-  BLUE: "#0035C7",
-  RED: "#dd4b39"
+  RED: "#ee475b",
+  TEAL: "#00aba6",
+  CYAN: "#32b8cb",
+  YELLOW: "#ffc145",
+  CHARCOAL: "#333333",
+  // The sidebar stays dark in both modes
+  SIDEBAR: "#262626"
 };
 
-export const FONT = {
-  // Define available font-families to be used throughout the app
-  FAMILY: {
-    POPPINS: ["Poppins", "sans-serif"].join(",")
+// Each currency keeps its colour wherever it appears
+export const CURRENCY_COLORS = { USD: COLORS.TEAL, UGX: COLORS.YELLOW, EUR: COLORS.CYAN };
+
+// The brand colours are too light for text on white, so light mode darkens them
+const PALETTES = {
+  light: {
+    primary: { main: "#d32f47", contrastText: "#fff" },
+    secondary: { main: "#007f7b", contrastText: "#fff" },
+    info: { main: "#0f7d8e" },
+    warning: { main: "#8a5a00" },
+    background: { default: "#f7f7f7", paper: "#ffffff" },
+    text: { primary: "#262626", secondary: "#666666" },
+    divider: "#e6e6e6"
   },
-  LINE_HEIGHT: "136.4%",
-  // Define font weights that would be used throughout the app
-  WEIGHT: {
-    LIGHT: 300,
-    REGULAR: 400,
-    MEDIUM: 500,
-    SEMIBOLD: 600,
-    BOLD: 700
-  },
-  // Define font sizes that would be used throughout the app in rem
-  // the numbers on the left indicates the px equivalent of the rem values
-  SIZES: {
-    48: "3rem",
-    36: "2.25rem",
-    32: "2rem",
-    30: "1.875rem",
-    28: "1.75rem",
-    24: "1.5rem",
-    22: "1.375rem",
-    20: "1.25rem",
-    18: "1.125rem",
-    16: "1rem",
-    14: "0.875rem",
-    12: "0.75rem",
-    10: "0.625rem",
-    9: "0.563rem",
-    8: "0.5rem"
-  },
-  LINE_HEIGHTS: {
-    49: "3.063rem",
-    33: "2.063rem",
-    30: "1.875rem",
-    27: "1.688rem",
-    26: "1.563rem",
-    22: "1.375rem",
-    19: "1.188rem",
-    16: "1rem",
-    14: "0.875rem",
-    13: "0.813rem",
-    12: "0.75rem",
-    11: "0.688rem"
-  },
-  STYLE: {
-    ITALIC: "italic"
+  dark: {
+    primary: { main: "#f4677a", contrastText: "#262626" },
+    secondary: { main: "#35c9c4", contrastText: "#262626" },
+    info: { main: "#5cccdc" },
+    warning: { main: COLORS.YELLOW },
+    background: { default: "#2b2b2b", paper: COLORS.CHARCOAL },
+    text: { primary: "#f5f5f5", secondary: "#b8b8b8" },
+    divider: "#474747"
   }
 };
 
-export const theme = createTheme({
-  typography: {
-    fontFamily: FONT.FAMILY.POPPINS,
-    h1: {
-      fontSize: FONT.SIZES[30],
-      lineHeight: FONT.LINE_HEIGHT,
-      fontWeight: FONT.WEIGHT.MEDIUM
+export const createAppTheme = mode => {
+  const colors = PALETTES[mode];
+  const isDark = mode === "dark";
+  return createTheme({
+    palette: { mode, ...colors },
+    shape: { borderRadius: 10 },
+    typography: {
+      fontFamily: "Rubik, sans-serif",
+      h1: { fontSize: "3.5rem", lineHeight: 1.05, fontWeight: 700, letterSpacing: "-0.02em" },
+      h2: { fontSize: "1.75rem", lineHeight: 1.2, fontWeight: 700, letterSpacing: "-0.01em" },
+      h3: { fontSize: "1.125rem", lineHeight: 1.3, fontWeight: 600 },
+      button: { textTransform: "none", fontWeight: 600 }
     },
-    h2: {
-      fontSize: FONT.SIZES[24],
-      lineHeight: FONT.LINE_HEIGHT,
-      fontWeight: FONT.WEIGHT.MEDIUM
-    },
-    h3: {
-      fontSize: FONT.SIZES[22],
-      lineHeight: FONT.LINE_HEIGHT,
-      fontWeight: FONT.WEIGHT.BOLD
-    },
-    h4: {
-      fontSize: FONT.SIZES[20],
-      lineHeight: FONT.LINE_HEIGHT,
-      fontWeight: FONT.WEIGHT.REGULAR
-    },
-    h5: {
-      fontSize: FONT.SIZES[16],
-      lineHeight: FONT.LINE_HEIGHT,
-      fontWeight: FONT.WEIGHT.REGULAR
-    },
-    h6: {
-      fontSize: FONT.SIZES[14],
-      lineHeight: FONT.LINE_HEIGHT,
-      fontWeight: FONT.WEIGHT.REGULAR
-    },
-    w1: {
-      fontSize: FONT.SIZES[13],
-      fontWeight: FONT.WEIGHT.SEMIBOLD,
-      lineHeight: FONT.LINE_HEIGHT,
-      color: COLORS.YELLOW
-    },
-    w2: {
-      fontSize: FONT.SIZES[12],
-      fontWeight: FONT.WEIGHT.BOLD,
-      lineHeight: FONT.LINE_HEIGHT,
-      color: COLORS.BLUE
-    },
-    w3: {
-      fontSize: FONT.SIZES[11],
-      fontWeight: FONT.WEIGHT.SEMIBOLD,
-      lineHeight: FONT.LINE_HEIGHT,
-      color: COLORS.BLUE
+    components: {
+      MuiCssBaseline: {
+        styleOverrides: { body: { fontVariantNumeric: "tabular-nums" } }
+      },
+      MuiPaper: {
+        styleOverrides: { root: { backgroundImage: "none" } }
+      },
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: { root: { borderRadius: 999, padding: "9px 22px" } }
+      },
+      MuiTableCell: {
+        styleOverrides: {
+          root: { borderColor: colors.divider, whiteSpace: "nowrap" },
+          head: { color: colors.text.secondary, backgroundColor: colors.background.paper, fontWeight: 500 }
+        }
+      },
+      MuiTableRow: {
+        styleOverrides: {
+          root: { "&.MuiTableRow-hover:hover": { backgroundColor: alpha(COLORS.TEAL, isDark ? 0.12 : 0.05) } }
+        }
+      }
     }
-  }
-});
+  });
+};

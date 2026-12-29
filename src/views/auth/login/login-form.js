@@ -1,33 +1,28 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 import { Form } from "formik";
-import { Grid, Button } from "@material-ui/core";
+import { Button, Link, Stack } from "@mui/material";
 import TextFieldWrapper from "../../../components/forms-ui/TextField";
-import { useStyles } from "../authStyles";
 
 function LoginForm() {
-  const classes = useStyles();
-
   return (
-    <Form id="loginForm">
-      <Grid container spacing={2}>
-        <Grid item xs={12}>
-          <TextFieldWrapper label="Email Address" name="email" id="email" />
-        </Grid>
-        <Grid item xs={12}>
-          <TextFieldWrapper label="Password" name="password" type="password" id="password" />
-        </Grid>
-        <Button type="submit" fullWidth variant="contained" color="primary" className={classes.submit}>
-          LogIn
+    <Form id="loginForm" noValidate>
+      <Stack spacing={2.5}>
+        <TextFieldWrapper id="email" name="email" label="Email" type="email" autoComplete="email" />
+        <TextFieldWrapper
+          id="password"
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+        />
+        <Button type="submit" variant="contained" size="large">
+          Log in
         </Button>
-        <Grid container justifyContent="flex-start">
-          <Grid item>
-            <Link to="/register" variant="body2" className={classes.authLink}>
-              Do not have an account? Sign Up
-            </Link>
-          </Grid>
-        </Grid>
-      </Grid>
+        <Link component={RouterLink} to="/register" color="secondary">
+          Create an account
+        </Link>
+      </Stack>
     </Form>
   );
 }

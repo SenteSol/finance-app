@@ -1,67 +1,63 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { useHistory } from "react-router";
+import { useHistory } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Formik } from "formik";
+import { InputAdornment } from "@mui/material";
 import * as Yup from "yup";
-import { Button, Grid } from "@material-ui/core";
-import ArrowBackIcon from "@material-ui/icons/ArrowBack";
-import dayjs from "dayjs";
-import AddPayments from "./add-payments";
 import ContentUI from "../../../components/content-ui";
-import ErrorMessage from "../../../components/error-message";
-import { useStyles as useButtonStyles } from "../../../components/addButton/addButtonStyles";
-import { useStyles } from "../get-payments-view/paymentStyles";
-import { AMOUNT_REQUIRED, CURRENCY_REQUIRED, DATE_PAID_REQUIRED } from "../../../constants/views/payments";
+import TextFieldWrapper from "../../../components/forms-ui/TextField";
+import DateField, { today } from "../../../components/forms-ui/date-field";
+import FormPanel from "../../../components/forms-ui/form-panel";
+import { AMOUNT_REQUIRED, DATE_PAID_REQUIRED } from "../../../constants/views/payments";
 import { addPayment } from "../../../redux/actions/payments/actions/payments.actions";
+import { currencyOf } from "../../../utils/money";
+import { useLoan } from "../use-loan";
 
 const validationSchema = Yup.object({
   amount: Yup.number().typeError(AMOUNT_REQUIRED).positive(AMOUNT_REQUIRED).required(AMOUNT_REQUIRED),
-  comment: Yup.string(),
-  datePaid: Yup.date().typeError(DATE_PAID_REQUIRED).required(DATE_PAID_REQUIRED),
-  currency: Yup.string().required(CURRENCY_REQUIRED)
+  datePaid: Yup.string().required(DATE_PAID_REQUIRED),
+  comment: Yup.string()
 });
 
 function AddPaymentsView({ match }) {
   const { id } = match.params;
   const history = useHistory();
   const dispatch = useDispatch();
-  const classes = useStyles();
-  const buttonClasses = useButtonStyles();
   const error = useSelector(state => state.payments.error);
-  const loanPath = `/payments/${id}`;
+  const loan = useLoan(id);
+  // Payments are always made in the currency of the loan
+  const currency = loan && currencyOf(loan.amount);
+  const showPayments = () => history.push(`/payments/${id}`);
 
-  const initialValues = { amount: "", comment: "", currency: "", datePaid: new Date() };
-
-  const handleSubmit = async (values, { resetForm }) => {
-    const datePaid = dayjs(values.datePaid).format("YYYY-MM-DD");
-    if (await dispatch(addPayment({ ...values, datePaid }, id))) resetForm();
+  const handleSubmit = async values => {
+    if (await dispatch(addPayment({ ...values, currency }, id))) showPayments();
   };
 
   return (
-    <ContentUI>
-      <Grid
-        container
-        direction="row"
-        justifyContent="flex-start"
-        alignItems="flex-start"
-        xs={12}
-        spacing={3}
-        className={classes.clientGrid}
+    <ContentUI
+      title={loan ? `Add payment from ${loan.client}` : "Add payment"}
+      subtitle={loan && `${loan.totalOwed} still owed`}
+      error={error}
+    >
+      <Formik
+        initialValues={{ amount: "", comment: "", datePaid: today() }}
+        validationSchema={validationSchema}
+        onSubmit={handleSubmit}
       >
-        <span className={buttonClasses.addButtonComponent}>
-          <Link to={loanPath} className={buttonClasses.link}>
-            <Button variant="contained" className={buttonClasses.addButton}>
-              <ArrowBackIcon className={buttonClasses.addIcon} />
-              <strong>Go Back</strong>
-            </Button>
-          </Link>
-        </span>
-        <ErrorMessage error={error} />
-        <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
-          <AddPayments onClose={() => history.push(loanPath)} />
-        </Formik>
-      </Grid>
+        <FormPanel saveLabel="Add payment" onClose={showPayments} disabled={!loan}>
+          <TextFieldWrapper
+            id="amount"
+            label="Amount"
+            name="amount"
+            InputProps={{
+              startAdornment: <InputAdornment position="start">{currency}</InputAdornment>,
+              inputProps: { inputMode: "decimal" }
+            }}
+          />
+          <DateField id="datePaid" label="Date paid" name="datePaid" />
+          <TextFieldWrapper id="comment" label="Comment (optional)" name="comment" />
+        </FormPanel>
+      </Formik>
     </ContentUI>
   );
 }

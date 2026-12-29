@@ -1,21 +1,11 @@
 import React from "react";
-import { TextField } from "@material-ui/core";
+import { TextField } from "@mui/material";
 import { useField } from "formik";
 
-function TextFieldWrapper({ name, ...otherProps }) {
-  const [field, mata] = useField(name);
-  const configTextField = {
-    ...field,
-    ...otherProps,
-    fullWidth: true,
-    variant: "outlined"
-  };
-
-  if (mata && mata.touched && mata.error) {
-    configTextField.error = true;
-    configTextField.helperText = mata.error;
-  }
-  return <TextField {...configTextField} />;
+function TextFieldWrapper({ name, helperText, ...props }) {
+  const [field, { touched, error }] = useField(name);
+  const hasError = Boolean(touched && error);
+  return <TextField {...field} {...props} fullWidth error={hasError} helperText={hasError ? error : helperText} />;
 }
 
 export default TextFieldWrapper;

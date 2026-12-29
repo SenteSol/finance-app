@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { useHistory } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import ContentUI from "../../../components/content-ui";
-import ErrorMessage from "../../../components/error-message";
 import ClientForm from "../client-form";
 import { getClient, editClient } from "../../../redux/actions/clients/actions/client.actions";
 
@@ -23,9 +22,8 @@ function EditClientView({ match }) {
   };
 
   return (
-    <ContentUI>
-      <ErrorMessage error={error} />
-      <ClientForm client={client} onSubmit={handleSubmit} onClose={closePage} />
+    <ContentUI title="Edit client" error={error}>
+      <ClientForm saveLabel="Save changes" client={client} onSubmit={handleSubmit} onClose={closePage} />
     </ContentUI>
   );
 }

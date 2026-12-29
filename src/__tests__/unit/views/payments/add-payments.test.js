@@ -20,6 +20,6 @@ describe("Add Payments Tests", () => {
         <AddPaymentsView match={{ params: { id: "test" } }} />
       </RenderWithRouterMatch>
     );
-    expect(getByText("Go Back")).toBeInTheDocument();
+    expect(getByText("Cancel")).toBeInTheDocument();
   });
 });

@@ -30,7 +30,7 @@ const validationSchema = Yup.object({
 function RegisterView() {
   const dispatch = useDispatch();
   return (
-    <AuthLayout title="Sign Up" message="Register a new account.">
+    <AuthLayout title="Create an account" message="Start with your name and email.">
       <Formik
         initialValues={initialValues}
         validationSchema={validationSchema}

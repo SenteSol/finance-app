@@ -1,64 +1,58 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Grid } from "@material-ui/core";
-import CreateIcon from "@material-ui/icons/Create";
+import { IconButton, Tooltip } from "@mui/material";
+import { EditOutlined as EditIcon } from "@mui/icons-material";
 import ContentUI from "../../../components/content-ui";
-import ErrorMessage from "../../../components/error-message";
-import { getClients } from "../../../redux/actions/clients/actions/client.actions";
-import AddButton from "../../../components/addButton";
+import DeleteClient from "../../../components/delete-client";
+import EmptyState from "../../../components/empty-state";
+import LinkButton from "../../../components/link-button";
 import TableList from "../../../components/table";
-import { columns, section, pathname } from "../../../constants/views/clients";
-import SimpleModal from "../../../components/modal/modal";
-import { useStyles } from "./clientStyles";
+import { getClients } from "../../../redux/actions/clients/actions/client.actions";
+import { columns } from "../../../constants/views/clients";
+
+const toRow = ({ clientId, clientName, clientContactEmail, clientContactNumber, address, city, country }) => ({
+  id: clientId,
+  name: <strong>{clientName}</strong>,
+  email: clientContactEmail,
+  number: clientContactNumber,
+  address: `${address}, ${city}`,
+  country,
+  actions: (
+    <>
+      <Tooltip title="Edit">
+        <IconButton component={Link} to={`/clients/edit-client/${clientId}`} aria-label={`Edit ${clientName}`}>
+          <EditIcon />
+        </IconButton>
+      </Tooltip>
+      <DeleteClient clientId={clientId} clientName={clientName} />
+    </>
+  )
+});
 
 function ClientsView() {
-  const classes = useStyles();
   const dispatch = useDispatch();
   const clients = useSelector(state => state?.clients.clients);
   const error = useSelector(state => state?.clients.error);
-  const deleteClient = useSelector(state => state?.clients.delete);
+  const loading = useSelector(state => state?.clients.loading);
+  const deleted = useSelector(state => state?.clients.delete);
+
   useEffect(() => {
     dispatch(getClients());
   }, []);
 
   useEffect(() => {
-    if (deleteClient) dispatch(getClients());
-  }, [deleteClient]);
-
-  const cleanTableData = tableData =>
-    tableData.map(data => ({
-      id: data.clientId,
-      name: data.clientName,
-      email: data.clientContactEmail,
-      number: data.clientContactNumber,
-      address: `${data.address}, ${data.city}`,
-      country: data.country,
-      buttons: (
-        <>
-          <Link to={{ pathname: `/clients/edit-client/${data.clientId}/` }} className={classes.link}>
-            <CreateIcon className={classes.actionEditIcons} />
-          </Link>
-          <SimpleModal clientId={data.clientId} clientName={data.clientName} />
-        </>
-      )
-    }));
+    if (deleted) dispatch(getClients());
+  }, [deleted]);
 
   return (
-    <ContentUI>
-      <Grid
-        container
-        direction="row"
-        justifyContent="flex-start"
-        alignItems="flex-start"
-        xs={12}
-        spacing={3}
-        className={classes.clientGrid}
-      >
-        <AddButton pathname={pathname} section={section} />
-        <ErrorMessage error={error} />
-        <TableList tableBodies={cleanTableData(clients)} tableHeaders={columns} />
-      </Grid>
+    <ContentUI title="Clients" error={error} action={<LinkButton to="/clients/add-client">Add client</LinkButton>}>
+      <TableList
+        columns={columns}
+        rows={clients.map(toRow)}
+        loading={loading}
+        empty={<EmptyState title="No clients yet">Add the first person or business you lend to.</EmptyState>}
+      />
     </ContentUI>
   );
 }

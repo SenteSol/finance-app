@@ -1,8 +1,7 @@
 import React from "react";
 import { BrowserRouter as Router, Switch, Route } from "react-router-dom";
 import { Provider } from "react-redux";
-import { ThemeProvider } from "@mui/material/styles";
-import { theme } from "./styles/theme";
+import { ColorModeProvider } from "./components/color-mode";
 import store from "./redux/combineStore";
 import Authentication from "./pages/auth";
 import { restoreSession } from "./utils/session";
@@ -16,7 +15,7 @@ restoreSession();
 function App() {
   return (
     <Provider store={store}>
-      <ThemeProvider theme={theme}>
+      <ColorModeProvider>
         <Router>
           <Switch>
             <Route path="/dashboard" component={Dashboard} />
@@ -26,7 +25,7 @@ function App() {
             <Route path="/" component={Authentication} />
           </Switch>
         </Router>
-      </ThemeProvider>
+      </ColorModeProvider>
     </Provider>
   );
 }

@@ -1,60 +1,65 @@
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Grid } from "@material-ui/core";
-import { Link } from "react-router-dom";
-import VisibilityIcon from "@material-ui/icons/Visibility";
+import { Typography } from "@mui/material";
 import ContentUI from "../../../components/content-ui";
-import ErrorMessage from "../../../components/error-message";
-import { getLoans } from "../../../redux/actions/loans/actions/loan.actions";
-import { useStyles } from "./loansStyles";
+import EmptyState from "../../../components/empty-state";
+import InterestPill from "../../../components/interest-pill";
+import LinkButton from "../../../components/link-button";
 import TableList from "../../../components/table";
-import { columns, pathname, section } from "../../../constants/views/loans";
-import AddButton from "../../../components/addButton";
+import { getLoans } from "../../../redux/actions/loans/actions/loan.actions";
+import { columns } from "../../../constants/views/loans";
+import { principalOf } from "../../../utils/loans";
+
+const withDetail = (value, detail) => (
+  <>
+    {value}
+    {detail && (
+      <Typography variant="body2" color="text.secondary" noWrap sx={{ maxWidth: 220 }}>
+        {detail}
+      </Typography>
+    )}
+  </>
+);
+
+const toRow = loan => ({
+  id: loan.loanId,
+  client: withDetail(<strong>{loan.client}</strong>, loan.comment),
+  amount: withDetail(loan.amount, loan.dateDisbursed),
+  principal: principalOf(loan),
+  interestAmount: withDetail(
+    loan.interestAmount,
+    `${loan.rate} for ${loan.months} ${loan.months === 1 ? "month" : "months"}`
+  ),
+  totalOwed: <strong>{loan.totalOwed}</strong>,
+  nextInterest: <InterestPill loan={loan} />,
+  actions: (
+    <LinkButton to={`/payments/${loan.loanId}`} variant="text" size="small">
+      Payments
+    </LinkButton>
+  )
+});
 
 function GetLoansView() {
-  const classes = useStyles();
   const dispatch = useDispatch();
-  const loans = useSelector(state => state?.loans.loans);
-  const error = useSelector(state => state?.loans.error);
+  const { loans, error, loading } = useSelector(state => state.loans);
 
   useEffect(() => {
     dispatch(getLoans());
   }, []);
 
-  const cleanTableData = tableData =>
-    tableData.map(data => ({
-      id: data.loanId,
-      client: data.client,
-      amount: data.amount,
-      pendingPrinciple: data.pendingPrinciple,
-      rate: data.rate,
-      dateDisbursed: data.dateDisbursed,
-      months: data.months,
-      interestAmount: data.interestAmount,
-      totalOwed: data.totalOwed,
-      comment: data.comment,
-      buttons: (
-        <Link to={{ pathname: `/payments/${data.loanId}/` }} className={classes.link}>
-          <VisibilityIcon className={classes.actionEditIcons} />
-        </Link>
-      )
-    }));
-
   return (
-    <ContentUI>
-      <Grid
-        container
-        direction="row"
-        justifyContent="flex-start"
-        alignItems="flex-start"
-        xs={12}
-        spacing={3}
-        className={classes.clientGrid}
-      >
-        <AddButton pathname={pathname} section={section} />
-        <ErrorMessage error={error} />
-        <TableList tableBodies={cleanTableData(loans)} tableHeaders={columns} />
-      </Grid>
+    <ContentUI
+      title="Loans"
+      error={error}
+      loading={loading}
+      action={<LinkButton to="/loans/add-loan">Add loan</LinkButton>}
+    >
+      <TableList
+        columns={columns}
+        rows={loans.map(toRow)}
+        loading={loading}
+        empty={<EmptyState title="No loans yet">Add a client first, then record what you lent them.</EmptyState>}
+      />
     </ContentUI>
   );
 }

@@ -1,10 +1,8 @@
 import React from "react";
-import { Form, Formik } from "formik";
+import { Formik } from "formik";
 import * as Yup from "yup";
-import { Grid } from "@material-ui/core";
 import TextFieldWrapper from "../../components/forms-ui/TextField";
-import FormButtons from "../../components/forms-ui/form-buttons";
-import { useStyles } from "../../components/forms-ui/formStyles";
+import FormPanel from "../../components/forms-ui/form-panel";
 import {
   ADDRESS_REQUIRED,
   CITY_REQUIRED,
@@ -15,20 +13,19 @@ import {
 } from "../../constants/views/clients";
 
 const FIELDS = [
-  { name: "clientName", id: "client", label: "Client", required: CLIENT_NAME_REQUIRED },
+  { name: "clientName", id: "client", label: "Name", required: CLIENT_NAME_REQUIRED },
+  { name: "clientContactEmail", id: "email", label: "Email", required: CLIENT_EMAIL_REQUIRED },
+  { name: "clientContactNumber", id: "contact", label: "Phone", required: CLIENT_NUMBER_REQUIRED },
   { name: "address", id: "address", label: "Address", required: ADDRESS_REQUIRED },
   { name: "city", id: "city", label: "City", required: CITY_REQUIRED },
-  { name: "country", id: "country", label: "Country", required: COUNTRY_REQUIRED },
-  { name: "clientContactEmail", id: "email", label: "Email Address", required: CLIENT_EMAIL_REQUIRED },
-  { name: "clientContactNumber", id: "contact", label: "Tel No", required: CLIENT_NUMBER_REQUIRED }
+  { name: "country", id: "country", label: "Country", required: COUNTRY_REQUIRED }
 ];
 
 const mapFields = getValue => Object.fromEntries(FIELDS.map(field => [field.name, getValue(field)]));
 
 const validationSchema = Yup.object(mapFields(({ required }) => Yup.string().required(required)));
 
-function ClientForm({ client = {}, onSubmit, onClose }) {
-  const classes = useStyles();
+function ClientForm({ client = {}, saveLabel, onSubmit, onClose }) {
   return (
     <Formik
       enableReinitialize
@@ -36,16 +33,11 @@ function ClientForm({ client = {}, onSubmit, onClose }) {
       validationSchema={validationSchema}
       onSubmit={onSubmit}
     >
-      <Form className={classes.form}>
-        <Grid container spacing={2} className={classes.grid}>
-          {FIELDS.map(({ name, id, label }) => (
-            <Grid item xs={12} className={classes.grid} key={name}>
-              <TextFieldWrapper id={id} label={label} name={name} />
-            </Grid>
-          ))}
-          <FormButtons onClose={onClose} />
-        </Grid>
-      </Form>
+      <FormPanel saveLabel={saveLabel} onClose={onClose}>
+        {FIELDS.map(({ name, id, label }) => (
+          <TextFieldWrapper key={name} id={id} label={label} name={name} />
+        ))}
+      </FormPanel>
     </Formik>
   );
 }

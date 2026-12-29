@@ -1,13 +1,10 @@
 export const columns = [
-  { id: "name", label: "Amount Pending", minWidth: 170 },
-  { id: "name", label: "Previous Amount", minWidth: 170 },
-  { id: "name", label: "Amount Paid", minWidth: 170 },
-  { id: "code", label: "Date Paid", minWidth: 170 },
-  { id: "name", label: "Comment", minWidth: 170 }
+  { id: "datePaid", label: "Date paid" },
+  { id: "amountPaid", label: "Paid", align: "right" },
+  { id: "previousPendingAmount", label: "Owed before", align: "right" },
+  { id: "amountPending", label: "Owed after", align: "right" },
+  { id: "comment", label: "Comment" }
 ];
 
-export const section = "Payment";
-
-export const CURRENCY_REQUIRED = "Currency required";
 export const AMOUNT_REQUIRED = "Enter an amount greater than zero";
-export const DATE_PAID_REQUIRED = "Date Paid Required";
+export const DATE_PAID_REQUIRED = "Enter the date it was paid";
