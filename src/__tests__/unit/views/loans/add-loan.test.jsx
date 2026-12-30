@@ -13,7 +13,7 @@ describe("Add Loans Tests", () => {
         <AddLoanView />
       </RenderWithRouterMatch>
     );
-    expect(getByText("Cancel")).toBeInTheDocument();
+    expect(await screen.findByText("Cancel")).toBeInTheDocument();
     const datePicker = screen.getByLabelText("Date given");
     const rate = screen.getByLabelText("Interest rate (%)");
     const amount = screen.getByLabelText("Amount");
@@ -48,7 +48,7 @@ describe("Add Loans Tests", () => {
       fireEvent.mouseDown(await screen.findByRole("combobox", { name: new RegExp(`^${label}`) }));
       fireEvent.click(screen.getByRole("option", { name: option }));
     };
-    const amount = screen.getByLabelText("Amount");
+    const amount = await screen.findByLabelText("Amount");
     fireEvent.change(amount, { target: { value: "2500" } });
     fireEvent.change(screen.getByLabelText("Interest rate (%)"), { target: { value: "5" } });
     await pick("Client", "Twin (three@example.com)");

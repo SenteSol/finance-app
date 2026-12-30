@@ -28,6 +28,9 @@ export const filters = [
   { name: "currency", label: "Currency", options: CURRENCIES.map(currency => ({ value: currency, label: currency })) }
 ];
 
+// Chosen in the client field to add someone along with their loan
+export const NEW_CLIENT = "new";
+
 export const CLIENT_REQUIRED = "Choose a client";
 export const AMOUNT_REQUIRED = "Enter an amount greater than zero";
 export const RATE_REQUIRED = "Enter a rate, for example 5";

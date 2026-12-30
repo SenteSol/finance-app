@@ -17,7 +17,7 @@ const toRow = (
   name: <strong>{clientName}</strong>,
   email: clientContactEmail,
   number: clientContactNumber,
-  address: `${address}, ${city}`,
+  address: [address, city].filter(Boolean).join(", "),
   country,
   actions: (
     <>

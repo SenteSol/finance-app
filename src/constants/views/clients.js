@@ -19,8 +19,4 @@ export const filters = [
 ];
 
 export const CLIENT_NAME_REQUIRED = "Enter the client's name";
-export const ADDRESS_REQUIRED = "Enter an address";
-export const CITY_REQUIRED = "Enter a city";
-export const COUNTRY_REQUIRED = "Enter a country";
-export const CLIENT_EMAIL_REQUIRED = "Enter an email address";
 export const CLIENT_NUMBER_REQUIRED = "Enter a phone number";
