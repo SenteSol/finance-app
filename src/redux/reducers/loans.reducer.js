@@ -54,6 +54,13 @@ const loansReducer = (state = initialState, action) => {
         loading: false,
         delete: false
       };
+    case loanActionTypes.DELETE_A_LOAN:
+      return {
+        ...state,
+        summary: null,
+        loan: {},
+        error: {}
+      };
     case loanActionTypes.LOAN_REQUEST_FAILED:
       return {
         ...state,

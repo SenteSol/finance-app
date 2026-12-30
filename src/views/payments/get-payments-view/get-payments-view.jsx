@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ContentUI from "../../../components/content-ui";
 import ConfirmDelete from "../../../components/confirm-delete";
 import EmptyState from "../../../components/empty-state";
@@ -8,10 +8,11 @@ import RecordPayment from "../../../components/record-payment";
 import TableList from "../../../components/table";
 import { getLoan } from "../../../redux/actions/loans/actions/loan.actions";
 import { columns } from "../../../constants/views/payments";
-import { isOpen } from "../../../utils/loans";
+import { describeBalance, isOpen } from "../../../utils/loans";
 import { currencyOf, formatPayment } from "../../../utils/money";
 import { usePagedList } from "../../../utils/use-paged-list";
 import { useLoan } from "../use-loan";
+import ManageLoan from "./manage-loan";
 import RepaymentPlan from "./repayment-plan";
 
 const toRow = (payment, onDelete) => {
@@ -35,6 +36,7 @@ const toRow = (payment, onDelete) => {
 function GetPaymentsView() {
   const { id } = useParams();
   const dispatch = useDispatch();
+  const loanError = useSelector(state => state.loans.error);
   const loan = useLoan(id);
   const list = usePagedList(`payment/loans/${id}`);
 
@@ -51,14 +53,15 @@ function GetPaymentsView() {
   return (
     <ContentUI
       title={loan ? `Payments from ${loan.client}` : "Payments"}
-      subtitle={loan && `${loan.totalOwed} still owed of ${loan.amount} lent`}
-      error={list.error}
+      subtitle={loan && describeBalance(loan)}
+      error={list.error ?? loanError}
       loading={list.loading}
       action={
         <>
           <LinkButton to="/loans" variant="text" color="inherit">
             Back to loans
           </LinkButton>
+          {loan && <ManageLoan loan={loan} />}
           {loan && isOpen(loan) && <RecordPayment loan={loan} onSaved={handlePaid} />}
         </>
       }

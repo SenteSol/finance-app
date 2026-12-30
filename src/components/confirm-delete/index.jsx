@@ -1,26 +1,11 @@
-import { useId, useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  IconButton,
-  Tooltip
-} from "@mui/material";
+import { useState } from "react";
+import { IconButton, Tooltip } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/DeleteOutline";
+import ConfirmDialog from "../confirm-dialog";
 
 // A delete button that asks for confirmation, with the consequences as children
 function ConfirmDelete({ name, confirmLabel, onConfirm, children }) {
-  const titleId = useId();
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
-
-  const handleConfirm = () => {
-    onConfirm();
-    close();
-  };
 
   return (
     <>
@@ -29,20 +14,15 @@ function ConfirmDelete({ name, confirmLabel, onConfirm, children }) {
           <DeleteIcon />
         </IconButton>
       </Tooltip>
-      <Dialog open={open} onClose={close} aria-labelledby={titleId}>
-        <DialogTitle id={titleId}>Delete {name}?</DialogTitle>
-        <DialogContent>
-          <DialogContentText>{children}</DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button color="inherit" onClick={close}>
-            Cancel
-          </Button>
-          <Button variant="contained" onClick={handleConfirm}>
-            {confirmLabel}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <ConfirmDialog
+        open={open}
+        title={`Delete ${name}?`}
+        confirmLabel={confirmLabel}
+        onConfirm={onConfirm}
+        onClose={() => setOpen(false)}
+      >
+        {children}
+      </ConfirmDialog>
     </>
   );
 }

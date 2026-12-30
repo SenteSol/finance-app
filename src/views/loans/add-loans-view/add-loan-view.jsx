@@ -2,31 +2,22 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { Formik } from "formik";
-import { Stack } from "@mui/material";
 import * as Yup from "yup";
 import ContentUI from "../../../components/content-ui";
 import TablePlaceholder from "../../../components/table/table-placeholder";
 import CheckboxField from "../../../components/forms-ui/checkbox-field";
 import TextFieldWrapper from "../../../components/forms-ui/TextField";
-import SelectField from "../../../components/forms-ui/select-field";
-import DateField from "../../../components/forms-ui/date-field";
 import FormPanel from "../../../components/forms-ui/form-panel";
 import RepaymentFields from "../../../components/forms-ui/repayment-fields";
-import {
-  CLIENT_REQUIRED,
-  NEW_CLIENT,
-  CURRENCY_REQUIRED,
-  AMOUNT_REQUIRED,
-  RATE_REQUIRED,
-  DATE_DISBURSED_REQUIRED
-} from "../../../constants/views/loans";
+import { CLIENT_REQUIRED, NEW_CLIENT } from "../../../constants/views/loans";
 import { instalmentsSchema } from "../../../constants/views/repayments";
 import { CLIENT_NAME_REQUIRED, CLIENT_NUMBER_REQUIRED } from "../../../constants/views/clients";
-import { CURRENCIES } from "../../../constants/currencies";
 import { today } from "../../../utils/dates";
 import { addLoan } from "../../../redux/actions/loans/actions/loan.actions";
 import { getLoanDefaults, saveLoanDefaults } from "../../../redux/actions/auth/actions/auth.actions";
 import { getClients } from "../../../redux/actions/clients/actions/client.actions";
+import LoanTermsFields from "../loan-terms-fields";
+import { termsSchema } from "../loan-terms-schema";
 import ClientFields from "./client-fields";
 
 const whenNew = message =>
@@ -38,10 +29,7 @@ const validationSchema = Yup.object({
   clientId: Yup.string().required(CLIENT_REQUIRED),
   clientName: whenNew(CLIENT_NAME_REQUIRED),
   clientContactNumber: whenNew(CLIENT_NUMBER_REQUIRED),
-  amount: Yup.number().typeError(AMOUNT_REQUIRED).positive(AMOUNT_REQUIRED).required(AMOUNT_REQUIRED),
-  rate: Yup.number().typeError(RATE_REQUIRED).min(0, RATE_REQUIRED).required(RATE_REQUIRED),
-  currency: Yup.string().required(CURRENCY_REQUIRED),
-  dateDisbursed: Yup.string().required(DATE_DISBURSED_REQUIRED),
+  ...termsSchema,
   comment: Yup.string(),
   frequency: Yup.string(),
   instalments: Yup.mixed().when("frequency", { is: Boolean, then: () => instalmentsSchema })
@@ -103,18 +91,7 @@ function AddLoanView() {
         >
           <FormPanel saveLabel="Add loan" onClose={() => navigate("/loans")}>
             <ClientFields clients={clients} />
-            <Stack direction="row" spacing={2}>
-              <SelectField id="currency" label="Currency" name="currency" options={CURRENCIES} sx={{ maxWidth: 150 }} />
-              <TextFieldWrapper id="amount" label="Amount" name="amount" inputProps={{ inputMode: "decimal" }} />
-            </Stack>
-            <TextFieldWrapper
-              id="rate"
-              label="Interest rate (%)"
-              name="rate"
-              helperText="Charged every 30 days on the principal left"
-              inputProps={{ inputMode: "decimal" }}
-            />
-            <DateField id="dateDisbursed" label="Date given" name="dateDisbursed" />
+            <LoanTermsFields />
             <RepaymentFields label="Repayments (optional)" />
             <TextFieldWrapper id="comment" label="Comment (optional)" name="comment" />
             <CheckboxField name="isUsual" label="Use this rate, currency and repayment plan for new loans" />
