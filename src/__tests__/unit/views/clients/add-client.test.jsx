@@ -13,10 +13,10 @@ describe("Add Clients Tests", () => {
 
     expect(getByText("Cancel")).toBeInTheDocument();
     const clientName = screen.getByLabelText("Name");
-    const address = screen.getByLabelText("Address");
-    const city = screen.getByLabelText("City");
-    const country = screen.getByLabelText("Country");
-    const email = screen.getByLabelText("Email");
+    const address = screen.getByLabelText("Address (optional)");
+    const city = screen.getByLabelText("City (optional)");
+    const country = screen.getByLabelText("Country (optional)");
+    const email = screen.getByLabelText("Email (optional)");
     const number = screen.getByLabelText("Phone");
     fireEvent.change(clientName, { target: { value: client.name } });
     fireEvent.change(address, { target: { value: client.address } });

@@ -3,7 +3,8 @@ export const authActionTypes = {
   LOGIN_FAILED: "LOGIN_FAILED",
   REGISTER_USER: "REGISTER_USER",
   REGISTER_FAILED: "REGISTER_FAILED",
-  LOGOUT_USER: "LOGOUT_USER"
+  LOGOUT_USER: "LOGOUT_USER",
+  SET_LOAN_DEFAULTS: "SET_LOAN_DEFAULTS"
 };
 
 export const loginUserAction = payload => ({
@@ -28,4 +29,9 @@ export const registerFailed = payload => ({
 
 export const logoutUserAction = () => ({
   type: authActionTypes.LOGOUT_USER
+});
+
+export const setLoanDefaultsAction = payload => ({
+  type: authActionTypes.SET_LOAN_DEFAULTS,
+  payload
 });

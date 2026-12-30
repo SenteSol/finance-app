@@ -3,7 +3,9 @@ import { authActionTypes } from "../actions/auth/actions/auth.types";
 const initialState = {
   isAuthenticated: false,
   error: "",
-  currentUser: {}
+  currentUser: {},
+  // Unknown until they are loaded
+  loanDefaults: null
 };
 
 const authReducer = (state = initialState, action) => {
@@ -43,6 +45,11 @@ const authReducer = (state = initialState, action) => {
         isAuthenticated: false,
         error: {},
         currentUser: {}
+      };
+    case authActionTypes.SET_LOAN_DEFAULTS:
+      return {
+        ...state,
+        loanDefaults: action.payload
       };
     default:
       return state;
