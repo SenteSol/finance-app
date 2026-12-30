@@ -3,6 +3,7 @@ import { loadingActions } from "../actions/loader/loading.actions";
 
 const initialState = {
   summary: null,
+  today: null,
   loan: {},
   error: "",
   delete: false,
@@ -24,6 +25,14 @@ const loansReducer = (state = initialState, action) => {
         error: {},
         loading: false,
         delete: false
+      };
+
+    case loanActionTypes.GET_TODAY:
+      return {
+        ...state,
+        today: action.payload,
+        error: {},
+        loading: false
       };
 
     case loanActionTypes.GET_LOAN:

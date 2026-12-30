@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
-import { Box, Link, Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import DueDate from "../../../components/due-date";
 import InterestPill from "../../../components/interest-pill";
+import LoanLine from "../../../components/loan-line";
 import Panel from "../../../components/panel";
 import { CURRENCY_COLORS, COLORS } from "../../../styles/theme";
 import { nextInterest } from "../../../utils/loans";
@@ -85,28 +85,6 @@ function Revenue({ summary }) {
   );
 }
 
-function LoanLine({ loan, detail, children }) {
-  return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-      <Box sx={{ mr: "auto", minWidth: 0 }}>
-        <Link
-          component={RouterLink}
-          to={`/payments/${loan.loanId}`}
-          color="inherit"
-          underline="hover"
-          sx={{ fontWeight: 600 }}
-        >
-          {loan.client}
-        </Link>
-        <Typography variant="body2" color="text.secondary">
-          {detail}
-        </Typography>
-      </Box>
-      {children}
-    </Box>
-  );
-}
-
 function LateRepayments({ loans, amounts }) {
   if (loans.length === 0) return null;
   return (
@@ -186,11 +164,11 @@ function CurrencyShares({ lent }) {
   );
 }
 
-function Dashboard({ summary }) {
+function Dashboard({ summary, onPaid }) {
   return (
     <Stack spacing={3}>
       <Revenue summary={summary} />
-      {summary.lentByYear.length > 0 && <LentByYear years={summary.lentByYear} />}
+      {summary.lentByYear.length > 0 && <LentByYear years={summary.lentByYear} onPaid={onPaid} />}
       <LateRepayments loans={summary.lateLoans} amounts={summary.lateAmounts} />
       <Box
         sx={{

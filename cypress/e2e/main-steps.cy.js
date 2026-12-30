@@ -25,26 +25,61 @@ const loan = {
   totalOwed: "$1,200.00"
 };
 
+const summary = {
+  loans: 1,
+  openLoans: 1,
+  borrowers: 1,
+  owed: 1200,
+  principal: 1000,
+  interest: 200,
+  lent: { USD: 1000, UGX: 0, EUR: 0 },
+  lentByYear: [{ year: 2026, loans: 1, lent: { USD: 1000, UGX: 0, EUR: 0 } }],
+  topClients: [],
+  revenue: [],
+  nextInterest: [],
+  lateLoans: [],
+  lateAmounts: []
+};
+
+const today = {
+  late: [],
+  dueToday: [{ ...loan, amountDue: "$400.00", daysLate: 0 }],
+  upcoming: [],
+  toCollect: ["$400.00"],
+  withoutPlan: 0
+};
+
 const logIn = () => {
   cy.visit("/");
   cy.get("#email").type("test@example.com");
   cy.get("#password").type("password");
   cy.contains("button", "Log in").click();
-  cy.contains("h1", "Dashboard");
+  cy.contains("h1", "Today");
 };
 
 describe("Main steps", () => {
   beforeEach(() => {
     cy.intercept("POST", "**/auth/login", { token });
     cy.intercept("GET", "**/client/manager/email", [client]);
-    cy.intercept("GET", "**/finance/manager/email", [loan]);
-    // Lists ask for one page at a time, unlike the dashboard and the forms
+    cy.intercept("GET", "**/finance/summary", summary);
+    cy.intercept("GET", "**/finance/today", today);
+    // Lists ask for one page at a time, unlike the forms
     cy.intercept({ pathname: "**/client/manager/email", query: { page: "1" } }, { items: [client], total: 1 });
     cy.intercept({ pathname: "**/finance/manager/email", query: { page: "1" } }, { items: [loan], total: 1 });
     logIn();
   });
 
+  it("records a payment that is due today", () => {
+    const newPayment = { amountPaid: "400", amountPending: "$800.00" };
+    cy.intercept("POST", "**/payment/loan-1", { statusCode: 201, body: { newPayment } }).as("pay");
+    cy.contains("button", "Record payment").click();
+    cy.contains("button", "Save payment").click();
+    cy.wait("@pay").its("request.body").should("include", { amount: 400, currency: "USD" });
+    cy.contains("$800.00 is still owed");
+  });
+
   it("shows what is owed and lists clients and loans", () => {
+    cy.contains("nav a", "Dashboard").click();
     cy.contains("Owed to you").parent().contains("$1,200");
     cy.contains("nav a", "Clients").click();
     cy.contains("Plot 1, Kampala");
@@ -71,7 +106,7 @@ describe("Main steps", () => {
       .then(label => {
         cy.get(`[aria-label='${label}']`).click();
         cy.reload();
-        cy.contains("h1", "Dashboard");
+        cy.contains("h1", "Today");
         cy.get(`[aria-label='${label}']`).should("not.exist");
       });
   });

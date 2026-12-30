@@ -4,9 +4,11 @@ import ContentUI from "../../../components/content-ui";
 import ConfirmDelete from "../../../components/confirm-delete";
 import EmptyState from "../../../components/empty-state";
 import LinkButton from "../../../components/link-button";
+import RecordPayment from "../../../components/record-payment";
 import TableList from "../../../components/table";
 import { getLoan } from "../../../redux/actions/loans/actions/loan.actions";
 import { columns } from "../../../constants/views/payments";
+import { isOpen } from "../../../utils/loans";
 import { currencyOf, formatPayment } from "../../../utils/money";
 import { usePagedList } from "../../../utils/use-paged-list";
 import { useLoan } from "../use-loan";
@@ -36,6 +38,11 @@ function GetPaymentsView() {
   const loan = useLoan(id);
   const list = usePagedList(`payment/loans/${id}`);
 
+  const handlePaid = () => {
+    list.reload();
+    dispatch(getLoan(id));
+  };
+
   // Deleting a payment also changes what is owed
   const handleDelete = async paymentId => {
     if (await list.remove(`payment/${paymentId}`)) dispatch(getLoan(id));
@@ -52,7 +59,7 @@ function GetPaymentsView() {
           <LinkButton to="/loans" variant="text" color="inherit">
             Back to loans
           </LinkButton>
-          <LinkButton to={`/payments/add-payment/${id}`}>Add payment</LinkButton>
+          {loan && isOpen(loan) && <RecordPayment loan={loan} onSaved={handlePaid} />}
         </>
       }
     >

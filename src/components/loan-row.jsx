@@ -2,7 +2,8 @@ import { Typography } from "@mui/material";
 import DueDate from "./due-date";
 import InterestPill from "./interest-pill";
 import LinkButton from "./link-button";
-import { principalOf } from "../utils/loans";
+import RecordPayment from "./record-payment";
+import { isOpen, principalOf } from "../utils/loans";
 
 const withDetail = (value, detail) => (
   <>
@@ -15,8 +16,9 @@ const withDetail = (value, detail) => (
   </>
 );
 
-// A loan as a row of the columns in constants/views/loans
-export const toLoanRow = loan => ({
+// A loan as a row of the columns in constants/views/loans. `onPaid` runs after a
+// payment is recorded.
+export const toLoanRow = (loan, onPaid) => ({
   id: loan.loanId,
   client: withDetail(<strong>{loan.client}</strong>, loan.comment),
   amount: withDetail(loan.amount, loan.dateDisbursed),
@@ -29,8 +31,11 @@ export const toLoanRow = loan => ({
   nextInterest: <InterestPill loan={loan} />,
   dueDate: <DueDate loan={loan} />,
   actions: (
-    <LinkButton to={`/payments/${loan.loanId}`} variant="text" size="small">
-      Payments
-    </LinkButton>
+    <>
+      {isOpen(loan) && <RecordPayment loan={loan} onSaved={onPaid} compact />}
+      <LinkButton to={`/payments/${loan.loanId}`} variant="text" size="small">
+        Payments
+      </LinkButton>
+    </>
   )
 });

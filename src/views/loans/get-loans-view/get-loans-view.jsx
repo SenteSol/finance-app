@@ -19,7 +19,7 @@ function GetLoansView() {
       <TableList
         columns={columns}
         list={list}
-        toRow={toLoanRow}
+        toRow={loan => toLoanRow(loan, list.reload)}
         searchLabel="Search loans"
         filters={filters}
         alwaysPaged

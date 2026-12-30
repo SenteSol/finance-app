@@ -13,7 +13,7 @@ import LoansView from "./views/loans/get-loans-view";
 import AddLoanView from "./views/loans/add-loans-view/add-loan-view";
 import RepaymentPlanView from "./views/loans/repayment-plan-view";
 import PaymentsView from "./views/payments/get-payments-view";
-import AddPaymentView from "./views/payments/add-payments-view";
+import TodayView from "./views/today";
 
 restoreSession();
 
@@ -25,6 +25,7 @@ function App() {
           <Routes>
             <Route path="/" element={<LoginView />} />
             <Route path="/register" element={<RegisterView />} />
+            <Route path="/today" element={<TodayView />} />
             <Route path="/dashboard" element={<DashboardView />} />
             <Route path="/clients" element={<ClientsView />} />
             <Route path="/clients/add-client" element={<AddClientView />} />
@@ -33,7 +34,6 @@ function App() {
             <Route path="/loans/add-loan" element={<AddLoanView />} />
             <Route path="/loans/repayment-plan/:id" element={<RepaymentPlanView />} />
             <Route path="/payments/:id" element={<PaymentsView />} />
-            <Route path="/payments/add-payment/:id" element={<AddPaymentView />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
