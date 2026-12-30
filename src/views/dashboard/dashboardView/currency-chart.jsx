@@ -5,7 +5,9 @@ import HighchartsReact from "highcharts-react-official";
 import { CURRENCY_COLORS } from "../../../styles/theme";
 import { formatMoney } from "../../../utils/money";
 
-function RevenueChart({ months, series, onSelectMonth }) {
+// Stacked columns with one colour per currency. `series` holds the values of each
+// currency, one for each label. `onHover` gets an index, or null on leaving.
+function CurrencyChart({ labels: categories, series, selected, onHover, onSelect }) {
   const { palette, typography } = useTheme();
 
   const options = useMemo(() => {
@@ -15,17 +17,19 @@ function RevenueChart({ months, series, onSelectMonth }) {
         type: "column",
         height: 340,
         backgroundColor: "transparent",
-        spacing: [8, 0, 0, 0],
-        style: { fontFamily: typography.fontFamily }
+        spacing: [8, 0, 0, 8],
+        style: { fontFamily: typography.fontFamily, cursor: onSelect ? "pointer" : "default" },
+        events: { click: ({ xAxis }) => onSelect?.(Math.round(xAxis[0].value)) }
       },
       title: { text: undefined },
       credits: { enabled: false },
       accessibility: { enabled: false },
       legend: { itemStyle: { color: palette.text.primary }, itemHoverStyle: { color: palette.text.secondary } },
       xAxis: {
-        categories: months.map(month => month.slice(0, 3)),
+        categories,
         lineColor: palette.divider,
         crosshair: { color: palette.action.hover },
+        plotBands: selected >= 0 ? [{ from: selected - 0.5, to: selected + 0.5, color: palette.action.selected }] : [],
         labels
       },
       yAxis: {
@@ -38,24 +42,31 @@ function RevenueChart({ months, series, onSelectMonth }) {
       plotOptions: {
         column: {
           stacking: "normal",
-          borderWidth: 0,
+          // Keeps currencies apart where their colours meet
+          borderWidth: 1,
+          borderColor: palette.background.paper,
           borderRadius: 4,
           pointPadding: 0.04,
           groupPadding: 0.08,
           stickyTracking: true,
-          point: { events: { mouseOver: event => onSelectMonth(event.target.index) } },
-          events: { mouseOut: () => onSelectMonth(null) }
+          point: {
+            events: {
+              mouseOver: event => onHover(event.target.index),
+              click: event => onSelect?.(event.point.index)
+            }
+          },
+          events: { mouseOut: () => onHover(null) }
         }
       },
-      series: series.map(({ currency, revenue }) => ({
+      series: series.map(({ currency, values }) => ({
         name: currency,
-        data: revenue,
+        data: values,
         color: CURRENCY_COLORS[currency]
       }))
     };
-  }, [palette, series, months]);
+  }, [palette, series, categories, selected]);
 
   return <HighchartsReact highcharts={Highcharts} options={options} />;
 }
 
-export default RevenueChart;
+export default CurrencyChart;
