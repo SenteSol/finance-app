@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Box, List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
+import TodayIcon from "@mui/icons-material/TodayOutlined";
 import DashboardIcon from "@mui/icons-material/BarChart";
 import ClientsIcon from "@mui/icons-material/PeopleOutline";
 import LoansIcon from "@mui/icons-material/ReceiptLongOutlined";
@@ -13,6 +14,7 @@ import { logoutUser } from "../../redux/actions/auth/actions/auth.actions";
 import { COLORS } from "../../styles/theme";
 
 const PAGES = [
+  { label: "Today", paths: ["/today"], icon: <TodayIcon /> },
   { label: "Dashboard", paths: ["/dashboard"], icon: <DashboardIcon /> },
   { label: "Clients", paths: ["/clients"], icon: <ClientsIcon /> },
   { label: "Loans", paths: ["/loans", "/payments"], icon: <LoansIcon /> }

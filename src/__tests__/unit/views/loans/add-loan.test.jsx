@@ -43,16 +43,18 @@ describe("Add Loans Tests", () => {
         <AddLoanView />
       </RenderWithRouterMatch>
     );
-    const pick = (label, option) => {
-      fireEvent.mouseDown(screen.getByLabelText(label));
+    // A field can't be reached until a menu that was open has closed
+    const pick = async (label, option) => {
+      fireEvent.mouseDown(await screen.findByRole("combobox", { name: new RegExp(`^${label}`) }));
       fireEvent.click(screen.getByRole("option", { name: option }));
     };
     const amount = screen.getByLabelText("Amount");
     fireEvent.change(amount, { target: { value: "2500" } });
     fireEvent.change(screen.getByLabelText("Interest rate (%)"), { target: { value: "5" } });
-    pick("Client", "Twin (three@example.com)");
-    pick("Currency", "USD");
+    await pick("Client", "Twin (three@example.com)");
+    await pick("Currency", "USD");
     expect(amount).toHaveValue("2500");
+    await pick("Repayments", "None");
 
     fireEvent.click(screen.getByRole("button", { name: "Add loan" }));
     expect(await screen.findByText("Try again")).toBeInTheDocument();
@@ -64,7 +66,7 @@ describe("Add Loans Tests", () => {
 
     expect(post.mock.calls[0][1]).not.toHaveProperty("repaymentPlan");
 
-    pick("Repayments (optional)", "Weekly");
+    await pick("Repayments", "Weekly");
     fireEvent.click(screen.getByRole("button", { name: "Add loan" }));
     expect(await screen.findByText("Enter a whole number from 1 to 520")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("How many"), { target: { value: "8" } });

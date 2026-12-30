@@ -42,7 +42,7 @@ function YearButton({ item, isSelected, onSelect }) {
 }
 
 // What was lent each year. Choosing a year shows the loans given out in it.
-function LentByYear({ years }) {
+function LentByYear({ years, onPaid }) {
   const latest = years.findLast(({ loans }) => loans > 0);
   const list = usePagedList("finance/manager/email", { year: String(latest.year) });
   const [hovered, setHovered] = useState(null);
@@ -54,6 +54,11 @@ function LentByYear({ years }) {
   const chosen = list.chosenFilters.year;
   const chosenIndex = labels.indexOf(chosen);
   const pointedAt = years[hovered];
+
+  const handlePaid = () => {
+    list.reload();
+    onPaid();
+  };
 
   const choose = index => {
     if (!years[index]?.loans) return;
@@ -117,7 +122,7 @@ function LentByYear({ years }) {
           {describeCurrencies(years[chosenIndex].lent)}
         </Typography>
         <ErrorMessage error={list.error} />
-        <TableList columns={yearColumns} list={list} toRow={toLoanRow} />
+        <TableList columns={yearColumns} list={list} toRow={loan => toLoanRow(loan, handlePaid)} />
       </Box>
     </Stack>
   );

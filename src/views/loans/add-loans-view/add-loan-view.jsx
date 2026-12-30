@@ -57,7 +57,8 @@ function AddLoanView() {
     currency: "",
     comment: "",
     dateDisbursed: today(),
-    frequency: "",
+    // The Today list depends on a plan, so new loans start with one
+    frequency: "monthly",
     instalments: ""
   };
 

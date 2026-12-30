@@ -3,11 +3,11 @@ import { Provider } from "react-redux";
 import { ColorModeProvider } from "../components/color-mode";
 import store from "../redux/combineStore";
 
-export function RenderWithRouterMatch({ children }) {
+export function RenderWithRouterMatch({ path = "/test", children }) {
   return (
     <Provider store={store}>
       <ColorModeProvider>
-        <MemoryRouter initialEntries={["/test"]}>
+        <MemoryRouter initialEntries={[path]}>
           <Routes>
             <Route path="/:id?/*" element={children} />
           </Routes>

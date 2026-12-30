@@ -24,7 +24,7 @@ function AuthLayout({ title, message, children }) {
 
   useEffect(() => {
     if (authState?.isAuthenticated) {
-      navigate("/dashboard");
+      navigate("/today");
     }
   }, [authState]);
 

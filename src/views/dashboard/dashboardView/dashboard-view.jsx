@@ -12,8 +12,10 @@ function DashboardView() {
   const dispatch = useDispatch();
   const { summary, loading, error } = useSelector(state => state.loans);
 
+  const load = () => dispatch(getLoanSummary());
+
   useEffect(() => {
-    dispatch(getLoanSummary());
+    load();
   }, []);
 
   return (
@@ -23,7 +25,7 @@ function DashboardView() {
       loading={loading}
       action={<LinkButton to="/loans/add-loan">Add loan</LinkButton>}
     >
-      {summary?.loans > 0 && <Dashboard summary={summary} />}
+      {summary?.loans > 0 && <Dashboard summary={summary} onPaid={load} />}
       {!summary && loading && <DashboardPlaceholder />}
       {summary?.loans === 0 && (
         <Panel>

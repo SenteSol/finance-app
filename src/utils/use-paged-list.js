@@ -53,6 +53,8 @@ export const usePagedList = (url, startFilters = {}) => {
   const setFilter = (name, value) =>
     setQuery(current => ({ ...current, page: 0, filters: { ...current.filters, [name]: value || undefined } }));
 
+  const reload = () => setQuery(current => ({ ...current }));
+
   // Resolves to whether the item was deleted
   const remove = async itemUrl => {
     try {
@@ -61,7 +63,7 @@ export const usePagedList = (url, startFilters = {}) => {
       setError(errorFrom(err));
       return false;
     }
-    setQuery(current => ({ ...current }));
+    reload();
     return true;
   };
 
@@ -77,6 +79,7 @@ export const usePagedList = (url, startFilters = {}) => {
     setFilter,
     loading,
     error,
+    reload,
     remove
   };
 };
