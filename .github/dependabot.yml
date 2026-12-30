@@ -10,10 +10,10 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
       react:
-        patterns: [react, react-dom, react-redux, redux, redux-thunk, '@testing-library/react']
+        patterns: [react, react-dom, react-redux, redux, redux-thunk, "@testing-library/react"]
     ignore:
-      - dependency-name: '@mui/*'
-        update-types: ['version-update:semver-major']
+      - dependency-name: "@mui/*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

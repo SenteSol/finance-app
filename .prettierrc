@@ -4,5 +4,5 @@
   "tabWidth": 2,
   "trailingComma": "none",
   "singleQuote": false,
-  "jsxBracketSameLine": false
+  "bracketSameLine": false
 }
