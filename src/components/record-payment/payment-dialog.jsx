@@ -14,11 +14,14 @@ import {
 import * as Yup from "yup";
 import ErrorMessage from "../error-message";
 import TextFieldWrapper from "../forms-ui/TextField";
-import DateField, { today } from "../forms-ui/date-field";
+import DateField from "../forms-ui/date-field";
 import SubmitButton from "../forms-ui/submit-button";
+import WhatsAppButton from "../whatsapp-button";
 import { AMOUNT_REQUIRED, DATE_PAID_REQUIRED } from "../../constants/views/payments";
 import { clearErrorsAction } from "../../redux/actions/errors/error.actions";
 import { addPayment } from "../../redux/actions/payments/actions/payments.actions";
+import { today } from "../../utils/dates";
+import { receiptText } from "../../utils/whatsapp";
 import { currencyOf, formatPayment, parseAmount } from "../../utils/money";
 
 const validationSchema = Yup.object({
@@ -80,7 +83,7 @@ function PaymentForm({ loan, onSaved, onCancel }) {
   );
 }
 
-function SavedPayment({ payment, onDone }) {
+function SavedPayment({ loan, payment, onDone }) {
   const paid = formatPayment(payment.amountPaid, currencyOf(payment.amountPending));
   return (
     <>
@@ -92,6 +95,9 @@ function SavedPayment({ payment, onDone }) {
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 3 }}>
+        <WhatsAppButton loan={loan} text={receiptText(loan, { ...payment, paid })}>
+          Send receipt
+        </WhatsAppButton>
         <Button variant="contained" onClick={onDone} autoFocus>
           Done
         </Button>
@@ -110,7 +116,7 @@ function PaymentDialog({ loan, onClose }) {
     <Dialog open onClose={close} fullWidth maxWidth="xs" aria-labelledby={titleId}>
       <DialogTitle id={titleId}>{isSaved ? "Payment saved" : `Payment from ${loan.client}`}</DialogTitle>
       {isSaved ? (
-        <SavedPayment payment={saved} onDone={close} />
+        <SavedPayment loan={loan} payment={saved} onDone={close} />
       ) : (
         <PaymentForm loan={loan} onSaved={() => setIsSaved(true)} onCancel={close} />
       )}

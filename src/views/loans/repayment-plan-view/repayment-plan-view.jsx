@@ -3,12 +3,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import ContentUI from "../../../components/content-ui";
-import { today } from "../../../components/forms-ui/date-field";
 import FormPanel from "../../../components/forms-ui/form-panel";
 import RepaymentFields from "../../../components/forms-ui/repayment-fields";
 import SelectField from "../../../components/forms-ui/select-field";
 import { FREQUENCY_REQUIRED, instalmentsSchema } from "../../../constants/views/repayments";
 import { editLoan } from "../../../redux/actions/loans/actions/loan.actions";
+import { today } from "../../../utils/dates";
 import { useLoan } from "../../payments/use-loan";
 
 const START_REQUIRED = "Choose when the plan starts";

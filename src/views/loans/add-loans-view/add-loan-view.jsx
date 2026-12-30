@@ -7,7 +7,7 @@ import * as Yup from "yup";
 import ContentUI from "../../../components/content-ui";
 import TextFieldWrapper from "../../../components/forms-ui/TextField";
 import SelectField from "../../../components/forms-ui/select-field";
-import DateField, { today } from "../../../components/forms-ui/date-field";
+import DateField from "../../../components/forms-ui/date-field";
 import FormPanel from "../../../components/forms-ui/form-panel";
 import RepaymentFields from "../../../components/forms-ui/repayment-fields";
 import {
@@ -19,6 +19,7 @@ import {
 } from "../../../constants/views/loans";
 import { instalmentsSchema } from "../../../constants/views/repayments";
 import { CURRENCIES } from "../../../constants/currencies";
+import { today } from "../../../utils/dates";
 import { addLoan } from "../../../redux/actions/loans/actions/loan.actions";
 import { getClients } from "../../../redux/actions/clients/actions/client.actions";
 

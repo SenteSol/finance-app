@@ -1,12 +1,13 @@
 import { useLocation } from "react-router-dom";
 import { ListItemButton, ListItemIcon, ListItemText } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import { whatsAppUrl } from "../../utils/whatsapp";
 
 // Names the page, but leaves out ids, which belong to a loan or client
 const feedbackUrl = (number, pathname) => {
   const [, page] = pathname.split("/");
   const text = `*$enteSol feedback*\nPage: ${page}\n\n`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  return whatsAppUrl(number, text);
 };
 
 // Opens WhatsApp with a message already started. Only shown when there is a

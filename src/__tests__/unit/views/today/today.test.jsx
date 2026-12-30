@@ -13,6 +13,8 @@ const createLoan = (client, overrides = {}) => ({
   amountDue: "$250.00",
   daysLate: 0,
   nextDueDate: "2026-01-08",
+  clientNumber: "0777123456",
+  clientCountry: "Uganda",
   ...overrides
 });
 
@@ -45,6 +47,9 @@ test("shows who to collect from, and how much", async () => {
   const due = within(screen.getByRole("region", { name: "Due today" }));
   expect(due.getByText("$250.00 due, $1,000.00 owed in total")).toBeInTheDocument();
   expect(screen.getByText("Due 2026-01-08, $1,000.00 owed in total")).toBeInTheDocument();
+  const reminder = new URL(due.getByRole("link", { name: "Remind" }).href);
+  expect(reminder.pathname).toBe("/256777123456");
+  expect(reminder.searchParams.get("text")).toMatch(/^Hello Acme, .*\$250\.00 is due today/);
   expect(screen.getByText(/2 open loans have no repayment plan/)).toBeInTheDocument();
 });
 
@@ -63,10 +68,15 @@ test("records the amount due in one step, then refreshes the list", async () => 
   fireEvent.click(screen.getByRole("button", { name: "Save payment" }));
   expect(await screen.findByText("Try again")).toBeInTheDocument();
 
-  post.mockResolvedValueOnce({ data: { newPayment: { amountPaid: "250", amountPending: "$750.00" } } });
+  post.mockResolvedValueOnce({
+    data: { newPayment: { amountPaid: "250", amountPending: "$750.00", datePaid: "2026-01-08" } }
+  });
   fireEvent.click(screen.getByRole("button", { name: "Save payment" }));
   expect(await screen.findByText("$250.00 is saved. $750.00 is still owed.")).toBeInTheDocument();
   expect(post).toHaveBeenLastCalledWith("payment/Acme", expect.objectContaining({ amount: 250, currency: "USD" }));
+  expect(decodeURIComponent(screen.getByRole("link", { name: "Send receipt" }).href)).toContain(
+    "You still owe $750.00"
+  );
   expect(get).toHaveBeenCalledTimes(1);
 
   fireEvent.click(screen.getByRole("button", { name: "Done" }));

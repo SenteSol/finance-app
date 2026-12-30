@@ -11,7 +11,9 @@ import RecordPayment from "../../components/record-payment";
 import TablePlaceholder from "../../components/table/table-placeholder";
 import TintedChip from "../../components/tinted-chip";
 import { getToday } from "../../redux/actions/loans/actions/loan.actions";
+import WhatsAppButton from "../../components/whatsapp-button";
 import { lateLabel } from "../../utils/loans";
+import { reminderText } from "../../utils/whatsapp";
 
 function LoanGroup({ title, loans, describe, onPaid }) {
   if (loans.length === 0) return null;
@@ -24,6 +26,9 @@ function LoanGroup({ title, loans, describe, onPaid }) {
         {loans.map(loan => (
           <LoanLine key={loan.loanId} loan={loan} detail={describe(loan)}>
             {loan.daysLate > 0 && <TintedChip color="error" label={lateLabel(loan)} />}
+            <WhatsAppButton loan={loan} text={reminderText(loan)} size="small" color="inherit">
+              Remind
+            </WhatsAppButton>
             <RecordPayment loan={loan} onSaved={onPaid} variant="outlined" size="small" />
           </LoanLine>
         ))}
