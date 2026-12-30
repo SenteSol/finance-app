@@ -1,0 +1,45 @@
+name: Release
+
+# Started by hand from the Actions tab. Merges develop into main, which is what
+# goes live.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # Fails if main already has everything in develop.
+      - name: Open the release pull request
+        run: |
+          number=$(gh pr list --base main --head develop --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            url=$(gh pr create --base main --head develop \
+              --title "Release $(date -u +%Y-%m-%d)" \
+              --body "Everything merged into develop since the last release.")
+            number=${url##*/}
+          fi
+          echo "NUMBER=$number" >> "$GITHUB_ENV"
+      # Only the required checks, because this job is itself a check on develop.
+      - name: Wait for the checks to pass
+        run: gh pr checks "$NUMBER" --required --watch --fail-fast
+      - name: Release what was checked
+        run: gh pr merge "$NUMBER" --merge --match-head-commit "$GITHUB_SHA"
+      - name: Record the release
+        run: |
+          gh release create "release-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER" \
+            --target main --generate-notes

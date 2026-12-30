@@ -17,6 +17,9 @@
 - Test the functionality out in the browser that you have been redirected to.
 
 
+## Releasing
+Pull requests collect in `develop` without changing the live app. To publish them all at once, open **Actions > Release** on GitHub, choose **Run workflow** and keep the branch set to `develop`. Once the checks pass, it merges `develop` into `main` and lists what went out. Netlify then publishes `main`. If a change also needs finance-api, release that first.
+
 ## Authentication Test Credentials
 - email: `test@gmail.com`
 - password: `P@ssw0rd` 
