@@ -6,6 +6,7 @@ import ClientsIcon from "@mui/icons-material/PeopleOutline";
 import LoansIcon from "@mui/icons-material/ReceiptLongOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import Logo from "../logo";
+import FeedbackButton from "./feedback-button";
 import ColorModeButton from "../color-mode/color-mode-button";
 import { username } from "./utils";
 import { logoutUser } from "../../redux/actions/auth/actions/auth.actions";
@@ -64,6 +65,7 @@ function Sidebar({ onNavigate }) {
         ))}
       </List>
       <Box sx={{ mt: "auto" }}>
+        <FeedbackButton sx={itemStyles} />
         <ListItemButton onClick={handleLogout} sx={itemStyles}>
           <ListItemIcon>
             <LogoutIcon />
