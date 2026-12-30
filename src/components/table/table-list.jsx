@@ -1,11 +1,11 @@
 import { Box, TablePagination } from "@mui/material";
 import EmptyState from "../empty-state";
 import Panel from "../panel";
-import SearchField from "../search-field";
+import SearchField from "./search-field";
 import TableFilters from "./table-filters";
 import TablePlaceholder from "./table-placeholder";
 import TableRows from "./table-rows";
-import { PAGE_SIZES } from "../../utils/use-paged-list";
+import { PAGE_SIZES } from "../../lib/api/use-paged-list";
 
 const hasFilter = filters => Object.values(filters).some(Boolean);
 

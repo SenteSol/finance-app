@@ -1,20 +1,20 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
-import { ColorModeProvider } from "./components/color-mode";
+import { ColorModeProvider } from "./theme/color-mode";
 import store from "./redux/combineStore";
-import { restoreSession } from "./utils/session";
-import LoginView from "./views/auth/login";
-import RegisterView from "./views/auth/registration";
-import DashboardView from "./views/dashboard/dashboardView";
-import ClientsView from "./views/clients/get-clients-view";
-import AddClientView from "./views/clients/add-client-view/add-client-view";
-import EditClientView from "./views/clients/edit-client-view";
-import LoansView from "./views/loans/get-loans-view";
-import AddLoanView from "./views/loans/add-loans-view/add-loan-view";
-import EditLoanView from "./views/loans/edit-loan-view";
-import RepaymentPlanView from "./views/loans/repayment-plan-view";
-import PaymentsView from "./views/payments/get-payments-view";
-import TodayView from "./views/today";
+import { restoreSession } from "./features/auth/session/session";
+import LoginView from "./pages/auth/login";
+import RegisterView from "./pages/auth/registration";
+import DashboardView from "./pages/dashboard";
+import ClientsView from "./pages/clients/get-clients-view";
+import AddClientView from "./pages/clients/add-client-view/add-client-view";
+import EditClientView from "./pages/clients/edit-client-view";
+import LoansView from "./pages/loans/get-loans-view";
+import AddLoanView from "./pages/loans/add-loans-view/add-loan-view";
+import EditLoanView from "./pages/loans/edit-loan-view";
+import RepaymentPlanView from "./pages/loans/repayment-plan-view";
+import PaymentsView from "./pages/payments";
+import TodayView from "./pages/today";
 
 restoreSession();
 

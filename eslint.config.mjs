@@ -33,7 +33,7 @@ export default [
     plugins: { "react-hooks": reactHooks },
     rules: { "react-hooks/rules-of-hooks": "error" }
   },
-  { files: ["src/__tests__/**", "src/setupTests.js"], languageOptions: { globals: globals.vitest } },
+  { files: ["src/**/*.test.{js,jsx}", "src/test/**"], languageOptions: { globals: globals.vitest } },
   { files: ["cypress/**"], ...cypress.configs.recommended },
   prettier
 ];
