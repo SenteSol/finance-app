@@ -8,8 +8,8 @@ const SEARCH_DELAY = 300;
 
 // Loads one page of a list from the API, which also does the searching.
 // Pages are counted from zero here, and from one in the API.
-export const usePagedList = url => {
-  const [query, setQuery] = useState({ page: 0, limit: DEFAULT_PAGE_SIZE, search: "", filters: {} });
+export const usePagedList = (url, startFilters = {}) => {
+  const [query, setQuery] = useState({ page: 0, limit: DEFAULT_PAGE_SIZE, search: "", filters: startFilters });
   const [result, setResult] = useState({ items: [], total: 0, search: "", filters: {} });
   const [searchText, setSearchText] = useState("");
   const [loading, setLoading] = useState(true);
@@ -51,7 +51,7 @@ export const usePagedList = url => {
 
   // Without a value, the filter is left out of the request
   const setFilter = (name, value) =>
-    setQuery({ ...query, page: 0, filters: { ...query.filters, [name]: value || undefined } });
+    setQuery(current => ({ ...current, page: 0, filters: { ...current.filters, [name]: value || undefined } }));
 
   // Resolves to whether the item was deleted
   const remove = async itemUrl => {

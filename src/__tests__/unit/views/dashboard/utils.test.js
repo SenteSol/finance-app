@@ -1,5 +1,11 @@
 import dayjs from "dayjs";
-import { getCurrencyShares, getMonthLabels, lateRangeLabel } from "../../../../views/dashboard/utils";
+import {
+  countLoans,
+  describeCurrencies,
+  getCurrencyShares,
+  getMonthLabels,
+  lateRangeLabel
+} from "../../../../views/dashboard/utils";
 
 test("works out the share of each currency", () => {
   expect(getCurrencyShares({ USD: 3000, UGX: 2000, EUR: 1000 })).toEqual([
@@ -26,4 +32,10 @@ test("labels the past twelve months, oldest first", () => {
 test("labels how late repayments are", () => {
   expect(lateRangeLabel(1, 30)).toBe("1 to 30 days");
   expect(lateRangeLabel(91, null)).toBe("Over 90 days");
+});
+
+test("puts loans and their currencies into words", () => {
+  expect(countLoans(1)).toBe("1 loan");
+  expect(countLoans(0)).toBe("0 loans");
+  expect(describeCurrencies({ USD: 1200, UGX: 0, EUR: 600.4 })).toBe("$1,200 in USD, $600 in EUR");
 });

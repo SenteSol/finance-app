@@ -11,6 +11,10 @@ export const columns = [
   { id: "actions", label: "", align: "right" }
 ];
 
+// The most useful columns, for the narrower list on the dashboard
+const YEAR_COLUMNS = ["client", "amount", "interestAmount", "totalOwed", "nextInterest", "actions"];
+export const yearColumns = columns.filter(({ id }) => YEAR_COLUMNS.includes(id));
+
 export const filters = [
   {
     name: "status",

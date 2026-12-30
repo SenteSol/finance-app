@@ -7,8 +7,9 @@ import Panel from "../../../components/panel";
 import { CURRENCY_COLORS, COLORS } from "../../../styles/theme";
 import { nextInterest } from "../../../utils/loans";
 import { formatMoney } from "../../../utils/money";
-import { getCurrencyShares, getMonthLabels, lateRangeLabel } from "../utils";
-import RevenueChart from "./revenue-chart";
+import { getCurrencyShares, getMonthLabels, lateRangeLabel, sum } from "../utils";
+import CurrencyChart from "./currency-chart";
+import LentByYear from "./lent-by-year";
 
 function Figure({ label, value, color = "text.secondary" }) {
   return (
@@ -40,10 +41,12 @@ function Bar({ color, width }) {
 
 function Revenue({ summary }) {
   const [selectedMonth, setSelectedMonth] = useState(null);
-  const { owed, principal, interest, openLoans, borrowers, revenue: series } = summary;
+  const { owed, principal, interest, openLoans, borrowers, revenue } = summary;
   const months = useMemo(getMonthLabels, []);
+  const labels = useMemo(() => months.map(month => month.slice(0, 3)), [months]);
+  const series = useMemo(() => revenue.map(({ currency, revenue: values }) => ({ currency, values })), [revenue]);
 
-  const monthTotal = month => series.reduce((total, { revenue }) => total + revenue[month], 0);
+  const monthTotal = month => sum(series.map(({ values }) => values[month]));
   const isSelected = selectedMonth !== null;
   const shown = isSelected ? monthTotal(selectedMonth) : months.reduce((total, _, i) => total + monthTotal(i), 0);
 
@@ -56,7 +59,7 @@ function Revenue({ summary }) {
         <Typography component="p" variant="h2" sx={{ mb: 2 }}>
           {formatMoney(shown)}
         </Typography>
-        <RevenueChart months={months} series={series} onSelectMonth={setSelectedMonth} />
+        <CurrencyChart labels={labels} series={series} onHover={setSelectedMonth} />
       </Box>
       <Box
         component="dl"
@@ -187,6 +190,7 @@ function Dashboard({ summary }) {
   return (
     <Stack spacing={3}>
       <Revenue summary={summary} />
+      {summary.lentByYear.length > 0 && <LentByYear years={summary.lentByYear} />}
       <LateRepayments loans={summary.lateLoans} amounts={summary.lateAmounts} />
       <Box
         sx={{

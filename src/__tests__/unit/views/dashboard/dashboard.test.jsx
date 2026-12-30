@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import DashboardView from "../../../../views/dashboard/dashboardView";
 import { instance } from "../../../../config/client";
 import store from "../../../../redux/combineStore";
@@ -15,6 +15,7 @@ const emptySummary = {
   principal: 0,
   interest: 0,
   lent: { USD: 0, UGX: 0, EUR: 0 },
+  lentByYear: [],
   topClients: [],
   revenue: ["USD", "UGX", "EUR"].map(currency => ({ currency, revenue: NO_REVENUE })),
   nextInterest: [],
@@ -78,6 +79,47 @@ describe("Dashboard", () => {
     ["$75", "Namuli Tailors", "$250", "Acme", "$50 at 10%", "Late Ltd", "75%"].forEach(text =>
       expect(screen.getByText(text)).toBeInTheDocument()
     );
+  });
+
+  test("shows the loans given out in the chosen year", async () => {
+    const loanOf = year => ({
+      ...loan,
+      loanId: `loan-${year}`,
+      client: `Client of ${year}`,
+      interestAmount: "$0.00",
+      dateDisbursed: `${year}-05-01`,
+      dateCleared: `${year}-06-01`
+    });
+    const lentByYear = [
+      { year: 2022, loans: 1, lent: { USD: 1000, UGX: 0, EUR: 0 } },
+      { year: 2023, loans: 0, lent: { USD: 0, UGX: 0, EUR: 0 } },
+      { year: 2024, loans: 2, lent: { USD: 2000, UGX: 500, EUR: 0 } },
+      { year: 2025, loans: 0, lent: { USD: 0, UGX: 0, EUR: 0 } }
+    ];
+    const get = vi.spyOn(instance, "get").mockImplementation(async (url, config) => ({
+      data:
+        url === "finance/summary"
+          ? { ...emptySummary, loans: 3, lentByYear }
+          : { items: [loanOf(config.params.year)], total: 1 }
+    }));
+    renderDashboard();
+
+    // Starts with the latest year that has loans
+    expect(await screen.findByText("Client of 2024")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Loans given in 2024" })).toBeInTheDocument();
+    expect(screen.getByText("$2,000 in USD, $500 in UGX")).toBeInTheDocument();
+    expect(screen.getByText("Lent since 2022")).toBeInTheDocument();
+    expect(screen.getByText("$3,500")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /2024/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /2023/ })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /2022/ }));
+    expect(await screen.findByText("Client of 2022")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Client of 2024")).toBeNull());
+    expect(screen.getByRole("heading", { name: "Loans given in 2022" })).toBeInTheDocument();
+    expect(get).toHaveBeenLastCalledWith("finance/manager/email", {
+      params: { page: 1, limit: 10, search: "", year: "2022" }
+    });
   });
 
   test("explains what to do without loans", async () => {
