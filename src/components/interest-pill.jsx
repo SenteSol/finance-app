@@ -10,6 +10,7 @@ const dueLabel = days => {
 };
 
 function InterestPill({ loan }) {
+  if (loan.dateWrittenOff) return <Chip size="small" label="Written off" variant="outlined" />;
   if (!isOpen(loan)) return <Chip size="small" label="Cleared" color="secondary" variant="outlined" />;
   const days = daysToInterest(loan);
   return <TintedChip color={days <= SOON_DAYS ? "warning" : "info"} label={dueLabel(days)} />;

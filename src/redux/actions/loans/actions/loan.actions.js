@@ -5,6 +5,7 @@ import {
   getALoanAction,
   addLoanAction,
   editLoanAction,
+  deleteLoanAction,
   loanActionFailed
 } from "./loan.types";
 import { loadingLoansAction } from "../../loader/loading.actions";
@@ -30,3 +31,20 @@ export const editLoan = (loanData, loanId) =>
     ({ message }) => editLoanAction(message),
     loanActionFailed
   );
+
+export const closeLoan = (loanId, reason) =>
+  request(
+    () => instance.post(`finance/${loanId}/close`, { reason }),
+    ({ loan }) => editLoanAction(loan),
+    loanActionFailed
+  );
+
+export const reopenLoan = loanId =>
+  request(
+    () => instance.post(`finance/${loanId}/reopen`),
+    ({ loan }) => editLoanAction(loan),
+    loanActionFailed
+  );
+
+export const deleteLoan = loanId =>
+  request(() => instance.delete(`finance/${loanId}`), deleteLoanAction, loanActionFailed);

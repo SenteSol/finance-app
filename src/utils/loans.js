@@ -4,7 +4,19 @@ import { currencyOf, formatMoney, parseAmount } from "./money";
 // The API charges interest every 30 days, counted from `dateUpdated`
 const PERIOD_DAYS = 30;
 
-export const isOpen = loan => !loan.dateCleared && parseAmount(loan.totalOwed) > 0;
+const isClosed = loan => Boolean(loan.dateCleared || loan.dateWrittenOff);
+
+export const isOpen = loan => !isClosed(loan) && parseAmount(loan.totalOwed) > 0;
+
+// Loans that were settled for less or written off still have a balance
+export const canReopen = loan => isClosed(loan) && parseAmount(loan.totalOwed) > 0;
+
+export const describeBalance = loan => {
+  const { totalOwed, amount, dateWrittenOff, dateCleared } = loan;
+  if (dateWrittenOff) return `Written off on ${dateWrittenOff}, with ${totalOwed} not paid`;
+  if (canReopen(loan)) return `Settled on ${dateCleared}, with ${totalOwed} not collected`;
+  return `${totalOwed} still owed of ${amount} lent`;
+};
 
 export const principalOf = loan => loan.pendingPrinciple || loan.amount;
 

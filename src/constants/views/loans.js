@@ -22,7 +22,8 @@ export const filters = [
     options: [
       { value: "open", label: "Open" },
       { value: "late", label: "Late" },
-      { value: "cleared", label: "Cleared" }
+      { value: "cleared", label: "Cleared" },
+      { value: "written-off", label: "Written off" }
     ]
   },
   { name: "currency", label: "Currency", options: CURRENCIES.map(currency => ({ value: currency, label: currency })) }
