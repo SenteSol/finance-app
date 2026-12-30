@@ -10,6 +10,7 @@
 - run either `yarn` or `npm install` to install all dependencies
 
 - Copy `.env.example` to `.env` and point it at a running [finance-api](https://github.com/SenteSol/finance-api)
+- To show a "Send feedback" button, set `REACT_APP_FEEDBACK_WHATSAPP` to a WhatsApp number with its country code. Everyone who uses the app can see this number
 
 - Run `yarn start` or `npm start` depending on your installation
 
