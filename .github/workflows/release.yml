@@ -4,6 +4,12 @@ name: Release
 # goes live.
 on:
   workflow_dispatch:
+    inputs:
+      type:
+        description: "Patch for fixes, minor for new features, major for big or breaking changes"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
 
 permissions:
   contents: write
@@ -23,13 +29,28 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # Counts on from the highest version so far. The first release is v1.0.0.
+      - name: Work out the version
+        env:
+          TYPE: ${{ inputs.type }}
+        run: |
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name')
+          latest=$(grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' <<< "$tags" | sort -V | tail -n 1 || true)
+          IFS=. read -r major minor patch <<< "${latest#v}"
+          case "${latest:+$TYPE}" in
+            major) version="v$((major + 1)).0.0" ;;
+            minor) version="v$major.$((minor + 1)).0" ;;
+            patch) version="v$major.$minor.$((patch + 1))" ;;
+            *) version="v1.0.0" ;;
+          esac
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       # Fails if main already has everything in develop.
       - name: Open the release pull request
         run: |
           number=$(gh pr list --base main --head develop --json number --jq '.[0].number // empty')
           if [ -z "$number" ]; then
             url=$(gh pr create --base main --head develop \
-              --title "Release $(date -u +%Y-%m-%d)" \
+              --title "Release $VERSION" \
               --body "Everything merged into develop since the last release.")
             number=${url##*/}
           fi
@@ -41,5 +62,4 @@ jobs:
         run: gh pr merge "$NUMBER" --merge --match-head-commit "$GITHUB_SHA"
       - name: Record the release
         run: |
-          gh release create "release-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER" \
-            --target main --generate-notes
+          gh release create "$VERSION" --target main --generate-notes
