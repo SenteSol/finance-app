@@ -8,6 +8,7 @@ import { loans } from "../../../test/fixtures/loans";
 
 describe("Add Loans Tests", () => {
   test("Add Loans page should render", async () => {
+    vi.spyOn(instance, "get").mockResolvedValue({ data: [{}] });
     const { getByText } = render(
       <RenderWithRouterMatch>
         <AddLoanView />

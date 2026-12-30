@@ -25,7 +25,10 @@
     "start": "vite",
     "build": "vite build",
     "test": "vitest run --coverage",
+    "test:e2e": "start-server-and-test 'vite preview --port 3100 --strictPort' http://localhost:3100 'cypress run --config baseUrl=http://localhost:3100'",
     "cypress": "cypress open",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint:js": "eslint . --fix",
     "lint:check-js": "eslint .",
     "prepare": "husky"
@@ -60,6 +63,7 @@
     "husky": "9.1.7",
     "jsdom": "31.3.0",
     "prettier": "3.10.3",
+    "start-server-and-test": "3.0.13",
     "vite": "8.4.6",
     "vitest": "5.1.2"
   }

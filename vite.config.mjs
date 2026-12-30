@@ -23,7 +23,7 @@ export default defineConfig({
       include: ["src/**/*.{js,jsx}"],
       exclude: ["src/**/*.test.{js,jsx}", "src/test/**", "src/index.jsx"],
       reporter: ["text-summary"],
-      thresholds: { statements: 70, branches: 50, functions: 50, lines: 50 }
+      thresholds: { statements: 96, branches: 90, functions: 95, lines: 97 }
     }
   }
 });
