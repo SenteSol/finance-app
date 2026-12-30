@@ -1,10 +1,10 @@
 import { combineReducers } from "redux";
-import authReducer from "./reducers/auth.reducer";
-import clientReducer from "./reducers/clients.reducer";
-import loansReducer from "./reducers/loans.reducer";
-import paymentsReducer from "./reducers/payments.reducer";
-import { errorActions } from "./actions/errors/error.actions";
-import { authActionTypes } from "./actions/auth/actions/auth.types";
+import authReducer from "../features/auth/redux/auth.reducer";
+import clientReducer from "../features/clients/redux/clients.reducer";
+import loansReducer from "../features/loans/redux/loans.reducer";
+import paymentsReducer from "../features/payments/redux/payments.reducer";
+import { errorActions } from "./error.actions";
+import { authActionTypes } from "../features/auth/redux/auth.types";
 
 const appReducer = combineReducers({
   authentication: authReducer,

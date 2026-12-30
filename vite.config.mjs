@@ -16,12 +16,12 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
-    setupFiles: "src/setupTests.js",
-    include: ["src/__tests__/unit/**/*.test.{js,jsx}"],
+    setupFiles: "src/test/setup.js",
+    include: ["src/**/*.test.{js,jsx}"],
     restoreMocks: true,
     coverage: {
       include: ["src/**/*.{js,jsx}"],
-      exclude: ["src/__tests__/**", "src/index.jsx", "src/setupTests.js"],
+      exclude: ["src/**/*.test.{js,jsx}", "src/test/**", "src/index.jsx"],
       reporter: ["text-summary"],
       thresholds: { statements: 70, branches: 50, functions: 50, lines: 50 }
     }

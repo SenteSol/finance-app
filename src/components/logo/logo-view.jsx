@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { COLORS } from "../../styles/theme";
+import { COLORS } from "../../theme/theme";
 
 function Logo({ size = "1.375rem" }) {
   return (
